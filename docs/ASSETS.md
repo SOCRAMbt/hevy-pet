@@ -1,0 +1,13 @@
+# Assets
+| File | What | Origin |
+|---|---|---|
+| assets/mascot/source-approved.png | approved hero (flex + point) | provided by owner |
+| public/mascot/smug.webp (assets/mascot/web/full-body.png = transparent PNG) | hero, smug and pointing pose | cutout of the approved image |
+| public/mascot/flex.webp | double flex | Canva AI, referencing the approved image |
+| public/mascot/proud.webp, shocked.webp, confused.webp, celebrating.webp | expressions | Canva AI, same reference |
+| public/mascot/avatar.png, icon-180.png | app avatar | crop of the approved image |
+| assets/mascot/character-sheet.png | consistency sheet | composed locally |
+
+Cutouts: local rembg 'isnet-general-use', resized to 1000 px high WebP.
+Style note: the approved image is a soft 3D-like render; the riso/fanzine direction is applied to the interface.
+AI-generated images: check Canva's AI terms before commercial use.

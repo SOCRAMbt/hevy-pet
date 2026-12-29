@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.oficina/
+assets/mascot/raw/
+*.log
+
+# Local only: early prototype, reference images of the mascot, internal notes, copy of Hevy's API schema
+demo/
+3d/
+ref/
+docs/README-3d-prototype.md
+docs/PROJECT_AUDIT.md
+docs/EXECUTION_PLAN.md
+docs/hevy-openapi.snapshot.json
+!docs/evidence/npm-test.log

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HEVY PET — Privacy</title>
+  <link rel="icon" href="/mascot/avatar.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <p class="brand">HEVY PET</p>
+    <p class="masthead-tools"><a class="btn btn-small" href="/">Back / Volver</a></p>
+  </header>
+  <main class="article">
+    <h1>Privacy</h1>
+    <p>The short version: he reads your training log to brag about it, keeps it in memory for as long as needed, and forgets it when you disconnect.</p>
+
+    <h2>What is read</h2>
+    <p>Your Hevy workouts and your exercise list, plus your workout count. When you connect with Hevy, the sign-in response also carries your username. Access is used for reading only; nothing in your Hevy account is changed.</p>
+
+    <h2>Why</h2>
+    <p>To compute the numbers behind the jokes, such as how many workouts, which exercise repeats and how long sessions last.</p>
+
+    <h2>Where it is kept</h2>
+    <p>Access tokens and workout data are kept only in the server’s memory, not on disk. A server restart erases them. Your browser holds a session cookie, your language choice and the ids of jokes you have already seen. Posters are drawn in your browser and are only shared if you choose to.</p>
+
+    <h2>For how long</h2>
+    <ul>
+      <li>Workout data is cached for 5 minutes, then read again from Hevy when next needed. The expired copy is erased from memory within about 30 seconds.</li>
+      <li>Your session and its tokens end after 2 hours without use, and after 24 hours at most.</li>
+      <li>Rate limiting keeps IP addresses in memory, never on disk, to count requests in one-minute windows. An address can stay there after its window ends, until the server clears old entries or restarts.</li>
+    </ul>
+
+    <h2>Deleting it</h2>
+    <p>Press “Disconnect” and the tokens and cached data for your session are deleted. You can also revoke access from Hevy’s side, in Hevy settings under “Apps and AI plugins”.</p>
+
+    <h2>What does not happen</h2>
+    <p>Your data is not sold and is not used to train AI.</p>
+
+    <h2>Legal basis, providers and your rights</h2>
+    <p>Data is processed only because you ask for it by connecting your account (GDPR art. 6(1)(b)). The hosting provider that runs the server handles your requests on our behalf; no one else receives your data. You can ask for access or deletion, and you can complain to your data protection authority. Contact: <a href="https://github.com/SOCRAMbt/hevy-pet/issues">github.com/SOCRAMbt/hevy-pet/issues</a> (public page: do not post personal data there).</p>
+
+    <h2>Age</h2>
+    <p>For ages 16 and up.</p>
+
+    <p>Independent project. Not affiliated with, endorsed by or operated by Hevy.</p>
+
+    <hr>
+
+    <section lang="es">
+      <h2>Privacidad (en español)</h2>
+      <p>Resumen: lee tu registro de entrenos para jactarse, lo guarda en memoria lo necesario y lo olvida cuando te desconectás.</p>
+      <h2>Qué se lee</h2>
+      <p>Tus entrenos de Hevy y tu lista de ejercicios, más la cantidad total de entrenos. Al conectar con Hevy, la respuesta de inicio de sesión incluye además tu nombre de usuario. El acceso se usa solo para leer; no se cambia nada en tu cuenta.</p>
+      <h2>Para qué</h2>
+      <p>Para calcular los números detrás de los chistes: cuántos entrenos, qué ejercicio se repite, cuánto duran las sesiones.</p>
+      <h2>Dónde queda</h2>
+      <p>Los tokens y los datos de entrenos quedan solo en la memoria del servidor, no en disco. Si el servidor se reinicia, se borran. Tu navegador guarda una cookie de sesión, el idioma elegido y los ids de los chistes que ya viste. Los afiches se dibujan en tu navegador y solo se comparten si vos querés.</p>
+      <h2>Por cuánto tiempo</h2>
+      <ul>
+        <li>Los datos de entrenos se guardan en caché 5 minutos; después se vuelven a leer de Hevy cuando hacen falta. La copia vencida se borra de la memoria en unos 30 segundos.</li>
+        <li>La sesión y sus tokens terminan tras 2 horas sin uso, y como máximo a las 24 horas.</li>
+        <li>El límite de pedidos guarda direcciones IP en memoria, nunca en disco, para contar pedidos en ventanas de un minuto. Una dirección puede quedar ahí después de su ventana, hasta que el servidor limpia entradas viejas o se reinicia.</li>
+      </ul>
+      <h2>Cómo borrarlo</h2>
+      <p>Tocá “Desconectar” y se eliminan los tokens y los datos en caché de tu sesión. También podés revocar el acceso desde Hevy, en ajustes, “Apps and AI plugins”.</p>
+      <h2>Lo que no pasa</h2>
+      <p>Tus datos no se venden ni se usan para entrenar IA.</p>
+      <h2>Base legal, proveedores y tus derechos</h2>
+      <p>Los datos se tratan solo porque lo pedís al conectar tu cuenta (RGPD art. 6(1)(b)). El proveedor de hosting que corre el servidor procesa tus pedidos por cuenta nuestra; nadie más recibe tus datos. Podés pedir acceso o borrado, y reclamar ante tu autoridad de protección de datos. Contacto: <a href="https://github.com/SOCRAMbt/hevy-pet/issues">github.com/SOCRAMbt/hevy-pet/issues</a> (página pública: no publiques ahí datos personales).</p>
+      <h2>Edad</h2>
+      <p>A partir de 16 años.</p>
+      <p>Proyecto independiente. Sin afiliación, aval ni operación de Hevy.</p>
+    </section>
+  </main>
+</body>
+</html>
