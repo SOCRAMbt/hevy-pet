@@ -1,13 +1,16 @@
 import { STRINGS } from './i18n.js';
-import { drawPoster, drawStolenPost } from './share.js';
+import { drawArgument, drawCustody, drawPoster, drawStolenPost } from './share.js';
+import { loadImage, downloadFile } from './media.js';
+import { openReport, clearReport, cardText } from './report.js';
+import { renderProfile } from './profile.js';
+import { playTakeover } from './takeover.js';
 import { renderFeed, fillWho } from './feed.js';
-import { errorKey, isSmallAccount, posterWindow, seenForReload } from './logic.js';
+import { MOOD_FILE, artSrc, errorKey, isSmallAccount, metricIn, plainWeights, posterWindow, seenForReload, withUnits } from './logic.js';
 
 /** @returns {any} */
 const $ = (selector) => document.querySelector(selector);
 const SCREENS = ['landing', 'loading', 'dashboard', 'empty', 'error'];
 const SEEN_MAX = 60;
-const MOOD_FILE = { smug: 'smug', proud: 'proud', shocked: 'shocked', confused: 'confused', celebrating: 'celebrating', flex: 'flex', point: 'smug' };
 
 /** Only the language and the ids of jokes already shown are persisted. Storage may be blocked. */
 const store = {
@@ -31,6 +34,12 @@ function readSeen() {
 const state = {
   lang: store.get('hevypet.lang') || (navigator.language?.startsWith('es') ? 'es' : 'en'),
   seen: readSeen(),
+  unit: store.get('hevypet.unit') === 'lb' ? 'lb' : 'kg',
+  view: 'feed',
+  /** Id of a workout that arrived since the last visit, if any. */
+  away: null,
+  /** The agreement is offered once by itself. */
+  offered: false,
   status: null,
   data: null,
   index: 0,
@@ -145,6 +154,7 @@ function applyLanguage() {
   const toggle = $('#lang-toggle');
   toggle.textContent = strings.otherLang;
   toggle.lang = state.lang === 'es' ? 'en' : 'es';
+  renderUnit();
   renderChrome();
 }
 
@@ -165,9 +175,10 @@ function renderRoast() {
   mascot.alt = t().altMascot.replace('{mood}', t().moods[mood]);
 
   const headline = $('#roast-text');
-  headline.textContent = roast.text;
-  headline.dataset.size = roast.text.length > 130 ? 'long' : roast.text.length > 80 ? 'medium' : 'short';
-  $('#evidence').textContent = roast.evidence;
+  const text = units(roast.text, roast);
+  headline.textContent = text;
+  headline.dataset.size = text.length > 130 ? 'long' : text.length > 80 ? 'medium' : 'short';
+  $('#evidence').textContent = units(roast.evidence, roast);
 
   markSeen(roast.id);
 }
@@ -204,18 +215,144 @@ function renderFacts() {
 function renderData(focus) {
   if (state.data.metrics?.state === 'empty') {
     const roast = currentRoast();
-    $('#empty-title').textContent = roast?.text ?? '';
-    $('#empty-evidence').textContent = roast?.evidence ?? '';
+    $('#empty-title').textContent = units(roast?.text, roast);
+    $('#empty-evidence').textContent = units(roast?.evidence, roast);
     if (roast) markSeen(roast.id);
     show('empty', { focus });
     return;
   }
   $('#new-banner').hidden = !isSmallAccount(state.data.metrics);
+  markAway();
   renderIdentity();
   renderFacts();
   renderRoast();
   renderStolen();
+  renderExtras();
   show('dashboard', { focus });
+  if (!store.get(stateKey('takeover'))) {
+    store.set(stateKey('takeover'), '1');
+    takeover();
+  }
+}
+
+// Only the volume joke writes plain "kg"; every other line may quote a user's own title, which stays as typed.
+const units = (text, roast) => (/\bkg\b/.test(roast?.metric?.label ?? '') ? plainWeights : withUnits)(text, state.lang, state.unit);
+const reportCards = () => (Array.isArray(state.data?.report?.cards) ? state.data.report.cards : []);
+const windowDays = () => state.data?.metrics?.windowDays ?? 90;
+
+const stateKey = (name) => `hevypet.${name}${state.data?.mode === 'demo' ? '.demo' : ''}`;
+
+/** Only the newest workout's id and time are remembered, to tell a later visit what is new. */
+function markAway() {
+  const newest = feedPosts()[0];
+  if (!newest) return;
+  let last = null;
+  try { last = JSON.parse(store.get(stateKey('last')) || 'null'); } catch { /* unreadable: treat as a first visit */ }
+  if (last?.id && newest.id !== last.id && Date.parse(newest.startTime) > last.at) state.away = newest.id;
+  store.set(stateKey('last'), JSON.stringify({ id: newest.id, at: Date.parse(newest.startTime) }));
+}
+
+const CUSTODY_AFTER = 5;
+const replyCount = () => [...state.said.values()].reduce((total, ids) => total + ids.length, 0);
+
+function renderOffer() {
+  $('#custody-offer').hidden = !state.data.custody || replyCount() < CUSTODY_AFTER;
+}
+
+function countReply() {
+  renderOffer();
+  if (!state.data.custody || replyCount() < CUSTODY_AFTER || state.offered) return;
+  state.offered = true;
+  // After his comeback has landed, and never on top of another dialog.
+  setTimeout(() => { if (state.data && !document.querySelector('dialog[open]')) openCustody(); }, 1600);
+}
+
+/** The agreement's words come from the server, with the real counts already in them. */
+const custodyText = (value) => units(value?.[state.lang]);
+const custodyClauses = () => (state.data.custody?.clauses ?? []).map(custodyText);
+
+function openCustody() {
+  const { custody } = state.data;
+  if (!custody) return;
+  $('#custody-title').textContent = custodyText(custody.title);
+  $('#custody-sign').textContent = custodyText(custody.sign);
+  $('#custody-after').textContent = custodyText(custody.signed);
+  $('#custody-clauses').replaceChildren(...custodyClauses().map((text) => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  $('#custody-window').textContent = posterWindow(t(), state.data.metrics);
+  $('#custody-after').hidden = true;
+  $('#custody-sign').hidden = false;
+  $('#custody-export').hidden = true;
+  $('#custody-dialog').showModal();
+}
+
+function signCustody() {
+  $('#custody-sign').hidden = true;
+  $('#custody-after').hidden = false;
+  $('#custody-export').hidden = false;
+  $('#custody-export').focus();
+}
+
+function shareCustody() {
+  $('#custody-dialog').close();
+  const title = custodyText(state.data.custody.title);
+  openShare(`HEVY PET: ${title}`, async (canvas, current) => {
+    const [image, avatar] = await Promise.all([loadImage('/mascot/celebrating.webp'), loadImage('/mascot/avatar.png')]);
+    if (!current()) return;
+    const signed = new Intl.DateTimeFormat(locale(), { dateStyle: 'long' }).format(new Date());
+    drawCustody(canvas, {
+      ...cardChrome(), heading: title, clauses: custodyClauses(), signed: t().custodySigned.replace('{date}', signed),
+      stamp: t().custodyStamp, window: posterWindow(t(), state.data.metrics), image, avatar,
+    });
+  });
+}
+
+function shareArgument(post, reply) {
+  openShare(`HEVY PET: ${reply.you?.[state.lang] ?? ''}`, async (canvas, current) => {
+    const [image, avatar] = await Promise.all([loadImage(`/mascot/${MOOD_FILE[post.mood] ?? 'smug'}.webp`), loadImage('/mascot/avatar.png')]);
+    if (!current()) return;
+    drawArgument(canvas, { ...cardChrome(), post, reply, lang: state.lang, unit: state.unit, strings: t(), image, avatar });
+  });
+}
+
+function takeover() {
+  if (state.data.coverage?.complete === false || !(state.data.metrics.workouts > 1)) return;
+  playTakeover({ you: state.data.you, count: state.data.metrics.workouts ?? 0, days: windowDays(), strings: t() });
+}
+
+/** The report entry points and his profile page. Each one is simply absent when its data is. */
+function renderExtras() {
+  const cards = reportCards();
+  $('#report-card').hidden = cards.length === 0;
+  $('#nav-report').hidden = cards.length === 0;
+  const first = cards.length ? cardText(cards[0], state.lang, state.unit) : null;
+  $('#report-teaser').textContent = first ? `${first.big} ${first.label}` : '';
+  renderProfile($('#profile-page'), state.data, { lang: state.lang, unit: state.unit, strings: t() });
+}
+
+function setView(view) {
+  state.view = view;
+  document.body.dataset.view = view;
+  for (const link of document.querySelectorAll('.nav a[data-view]')) {
+    if (link.getAttribute('data-view') === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderUnit() {
+  const button = $('#unit-toggle');
+  button.textContent = state.unit;
+  button.setAttribute('aria-label', t().unitLabel.replace('{unit}', state.unit).replace('{other}', state.unit === 'kg' ? 'lb' : 'kg'));
+}
+
+function showReport() {
+  const cards = reportCards();
+  if (!cards.length) return;
+  openReport({ cards, lang: state.lang, unit: state.unit, strings: t(), chrome: cardChrome(), windowNote: posterWindow(t(), state.data.metrics) });
 }
 
 function renderIdentity() {
@@ -236,7 +373,14 @@ function renderStolen() {
     liked: state.liked,
     said: state.said,
     onShare: sharePost,
+    unit: state.unit,
+    demo: state.data.mode === 'demo',
+    days: windowDays(),
+    away: state.away,
+    onArgument: shareArgument,
+    onReply: countReply,
   });
+  renderOffer();
   $('#feed-title').hidden = posts.length === 0;
   const note = $('#feed-note');
   note.hidden = !Array.isArray(state.data.feed) || posts.length > 0;
@@ -321,6 +465,17 @@ function clearPersonal() {
   state.data = null;
   state.index = 0;
   state.liked.clear();
+  clearReport();
+  state.away = null;
+  state.offered = false;
+  $('#custody-dialog').close();
+  $('#custody-offer').hidden = true;
+  for (const id of ['#custody-title', '#custody-clauses', '#custody-window', '#custody-after']) $(id).replaceChildren();
+  setView('feed');
+  $('#takeover').close();
+  $('#report-dialog').close();
+  for (const id of ['#profile-page', '#report-teaser']) $(id).replaceChildren();
+  for (const id of ['#report-card', '#nav-report']) $(id).hidden = true;
   state.said.clear();
   for (const id of ['#feed', '#facts', '#pinned-who', '#profile-who']) $(id).replaceChildren();
   for (const id of ['#count-workouts', '#facts-title', '#roast-text', '#evidence', '#feed-note', '#empty-title', '#empty-evidence']) $(id).textContent = '';
@@ -384,6 +539,7 @@ async function disconnect() {
     await post('/api/disconnect');
     dropInflight();
     clearPersonal();
+    try { localStorage.removeItem('hevypet.last'); } catch { /* storage blocked: there is nothing to remove */ }
     state.notice = true;
     await refreshStatus();
     $('#disconnect-dialog').close();
@@ -415,13 +571,6 @@ async function start() {
 
 const poster = { file: null, token: 0, story: false, /** @type {any} */ source: null };
 
-async function loadImage(src) {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-}
-
 /** What both kinds of card carry: whose name was crossed out, and whether the data is invented. */
 const cardChrome = () => ({
   you: state.data.you || t().you,
@@ -435,13 +584,13 @@ const cardChrome = () => ({
 function sharePinned() {
   const roast = currentRoast();
   if (!roast) return;
-  openShare(`HEVY PET: ${roast.text}`, async (canvas, current) => {
+  openShare(`HEVY PET: ${units(roast.text, roast)}`, async (canvas, current) => {
     const [image, avatar] = await Promise.all([loadImage(`/mascot/${MOOD_FILE[roast.mood] ?? 'smug'}.webp`), loadImage('/mascot/avatar.png')]);
     if (!current()) return;
     drawPoster(canvas, {
       ...cardChrome(),
-      text: roast.text,
-      metric: roast.metric,
+      text: units(roast.text, roast),
+      metric: metricIn(roast.metric, state.lang, state.unit),
       image,
       avatar,
       windowNote: posterWindow(t(), state.data.metrics),
@@ -452,9 +601,10 @@ function sharePinned() {
 function sharePost(post) {
   openShare(`HEVY PET: ${post.title || t().untitled}`, async (canvas, current) => {
     const mood = MOOD_FILE[post.mood] ?? 'smug';
-    const [image, avatar] = await Promise.all([loadImage(`/mascot/${mood}.webp`), loadImage('/mascot/avatar.png')]);
+    const [image, avatar, ...arts] = await Promise.all([loadImage(`/mascot/${mood}.webp`), loadImage('/mascot/avatar.png'),
+      ...(post.exercises ?? []).map((ex) => loadImage(artSrc(ex.art)).catch(() => null))]);
     if (!current()) return;
-    drawStolenPost(canvas, { ...cardChrome(), post, lang: state.lang, strings: t(), image, avatar });
+    drawStolenPost(canvas, { ...cardChrome(), post, lang: state.lang, unit: state.unit, strings: t(), image, avatar, arts });
   });
 }
 
@@ -502,14 +652,7 @@ function showShareNote(message) {
 
 function downloadPoster() {
   if (!poster.file) return;
-  const url = URL.createObjectURL(poster.file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = poster.file.name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  downloadFile(poster.file);
 }
 
 async function sharePoster() {
@@ -549,6 +692,29 @@ $('#lang-toggle').addEventListener('click', () => {
 });
 
 $('#share-open').addEventListener('click', sharePinned);
+$('#nav-report').addEventListener('click', showReport);
+$('#report-open').addEventListener('click', showReport);
+$('#takeover-replay').addEventListener('click', takeover);
+for (const link of document.querySelectorAll('.nav a[data-view]')) {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    setView(link.getAttribute('data-view'));
+  });
+}
+$('#custody-open').addEventListener('click', openCustody);
+$('#custody-sign').addEventListener('click', signCustody);
+$('#custody-export').addEventListener('click', shareCustody);
+$('#custody-close').addEventListener('click', () => $('#custody-dialog').close());
+$('#unit-toggle').addEventListener('click', () => {
+  state.unit = state.unit === 'kg' ? 'lb' : 'kg';
+  store.set('hevypet.unit', state.unit);
+  renderUnit();
+  if (state.screen === 'dashboard') {
+    renderRoast();
+    renderStolen();
+    renderExtras();
+  } else if (state.screen === 'empty') renderData(false);
+});
 $('#nav-share').addEventListener('click', () => (feedPosts().length ? sharePost(feedPosts()[0]) : sharePinned()));
 $('#format-post').addEventListener('click', () => { poster.story = false; renderPoster(); });
 $('#format-story').addEventListener('click', () => { poster.story = true; renderPoster(); });
@@ -569,5 +735,6 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) start();
 });
 
+setView('feed');
 applyLanguage();
 start();

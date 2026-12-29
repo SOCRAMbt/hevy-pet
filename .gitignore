@@ -18,3 +18,6 @@ docs/PROJECT_AUDIT.md
 docs/EXECUTION_PLAN.md
 docs/hevy-openapi.snapshot.json
 !docs/evidence/npm-test.log
+
+# contest strategy stays local
+docs/SUPER_PLAN.md

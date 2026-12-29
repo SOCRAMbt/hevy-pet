@@ -12,3 +12,6 @@
 Cutouts: local rembg 'isnet-general-use', resized to 1000 px high WebP.
 Style note: the approved image is a soft 3D-like render; the riso/fanzine direction is applied to the interface.
 AI-generated images: check Canva's AI terms before commercial use.
+
+- `public/art/*.webp`: gorilla exercise pictures; nine generated with Canva AI from the mascot, eight composed from existing mascot poses. Details in `public/art/README.md`.
+- `public/og.png`, `docs/readme/`: made from the project's own screens and mascot.

@@ -18,7 +18,7 @@ const TEMPLATES = [
   ['demo-treadmill', 'Treadmill', 'distance_duration', 'cardio'],
   ['demo-gorilla', 'Gorilla Curl (Demo Custom)', 'weight_reps', 'biceps', true],
 ].map(([id, title, type, muscle, custom]) => ({
-  id, title, type, primary_muscle_group: muscle, secondary_muscle_groups: [], is_custom: custom === true,
+  id, title, type, primary_muscle_group: muscle, secondary_muscle_groups: [], is_custom: custom === true, thumbnail_url: null,
 }));
 
 const byId = new Map(TEMPLATES.map((t) => [t.id, t]));
@@ -73,7 +73,7 @@ function regular(now, fmt) {
     ['demo-curl', lifts(14, 3), { superset_id: 0 }], ['demo-pushdown', lifts(25, 3), { superset_id: 0 }],
   ]));
   add(4, 3, 12, 18, 'Curls. Only curls.', session(['demo-curl', lifts(12, 5, 'dropset')]));
-  add(6, 23, 5, 154, 'Late Night Chest (the sequel)', chest(80, [['demo-lateral', lifts(8, 3)]]), 'Synthetic demo workout.');
+  add(6, 23, 5, 154, 'Late Night Chest (the sequel)', chest(80, [['demo-lateral', lifts(8, 3)]]), 'Bench was free. Miracle. (demo)');
   add(8, 18, 40, 44, 'Morning workout', pull(50));
   add(9, 6, 5, 27, 'Before the alarm', session(['demo-lateral', lifts(8, 4)], ['demo-plank', [set(0, 'normal', null, null, { duration_seconds: 45 })]]));
   add(11, 7, 30, 51, 'Leg Day (finally)', session(['demo-squat', lifts(60, 4)], ['demo-plank', [set(0, 'normal', null, null, { duration_seconds: 60 })]]));
@@ -85,6 +85,9 @@ function regular(now, fmt) {
   add(14, 17, 0, 66, 'We are so back', chest(70, [['demo-treadmill', [set(0, 'normal', null, null, { distance_meters: 900, duration_seconds: 480 })]]]));
   add(27, 18, 0, 74, 'Chest Day', chest(80));
   add(30, 12, 15, 58, 'Back and that', pull(47));
+  // A saved routine and an attached photo, so those lines can be seen in the demo.
+  list[5].media = [{ type: 'image', url: 'https://example.invalid/demo-photo.jpg' }];
+  list[9].routine_id = 'demo-routine';
 
   // Older history, every five days back to the start of the window: what the newer posts are compared with.
   for (let daysAgo = 35, i = 0; daysAgo <= 85; daysAgo += 5, i++) {
@@ -115,6 +118,7 @@ export function demoData(scenario = 'regular', now = Date.now(), timeZone = 'UTC
   return {
     workouts,
     templates: structuredClone(TEMPLATES),
-    coverage: { complete: true, totalOnAccount: workouts.length },
+    // The regular account is pretend-old, so the all-time line can be seen.
+    coverage: { complete: true, totalOnAccount: scenario === 'regular' ? 128 : workouts.length },
   };
 }

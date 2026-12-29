@@ -9,6 +9,7 @@ await cp('public', 'dist/public', { recursive: true });
 await writeFile('dist/package.json', JSON.stringify({ name: 'hevy-pet', private: true, type: 'module', scripts: { start: 'node src/server/main.js' } }, null, 2));
 
 for (const name of ['smug', 'proud', 'shocked', 'confused', 'celebrating', 'flex']) await access(`dist/public/mascot/${name}.webp`);
+await access('dist/public/og.png');
 for (const file of (await readdir('dist/public', { recursive: true })).filter((f) => /\.(html|css)$/.test(f))) {
   const text = await readFile(path.join('dist/public', file), 'utf8');
   for (const [, ref] of text.matchAll(/(?:src|href)="(\/?[^"#:?]+\.[a-z0-9]+)"|url\(["']?(\/?[^"')#:]+\.[a-z0-9]+)/gi)) {

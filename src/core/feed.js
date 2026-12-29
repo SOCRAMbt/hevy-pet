@@ -3,8 +3,12 @@
 import { DEFAULT_TITLE, ELIGIBLE, WINDOW_DAYS, arr, formatterFor, isObj, localParts, num, text } from './analyze.js';
 import { COMMENTS, CONTEXT_REPLIES, CORE_REPLIES } from './feed-lines.js';
 import { shorten } from './jokes.js';
+import { artKey, thumbUrl } from './takeover.js';
 
 const FEED_SIZE = 10;
+const plain = (s) => s.replaceAll('{', '(').replaceAll('}', ')');
+// Only where the logged weight is the load itself (never assistance).
+const RECORD_TYPES = new Set(['weight_reps', 'bodyweight_weighted']);
 
 /** FNV-1a: the same workout id always lands on the same line. */
 function hash(s) {
@@ -17,7 +21,11 @@ function hash(s) {
 function readExercise(ex, template) {
   const title = text(ex.title) || text(template?.title);
   const assisted = template?.type === 'bodyweight_assisted_reps' || /\(assisted\)/i.test(title);
-  const out = { key: text(ex.exercise_template_id) || title.toLowerCase(), title, sets: 0, reps: 0, volume: 0, volumeSets: 0, failure: 0, drop: 0 };
+  const out = {
+    key: text(ex.exercise_template_id) || title.toLowerCase(), title, sets: 0, reps: 0, volume: 0, volumeSets: 0, failure: 0, drop: 0, maxKg: 0,
+    thumb: thumbUrl(template?.thumbnail_url), art: artKey(title, template?.primary_muscle_group),
+  };
+  const ranked = !assisted && RECORD_TYPES.has(template?.type);
   for (const s of arr(ex.sets)) {
     if (!isObj(s) || !ELIGIBLE.has(s.type)) continue;
     out.sets++;
@@ -27,6 +35,7 @@ function readExercise(ex, template) {
     const kg = num(s.weight_kg);
     if (reps !== null) out.reps += reps;
     if (!assisted && reps && kg) { out.volume += reps * kg; out.volumeSets++; }
+    if (ranked && reps && kg > out.maxKg) out.maxKg = kg;
   }
   return out;
 }
@@ -39,7 +48,10 @@ function merge(blocks) {
   for (const block of blocks) {
     const known = byKey.get(block.key);
     if (!known) byKey.set(block.key, { ...block });
-    else for (const k of ['sets', 'reps', 'volume', 'volumeSets', 'failure', 'drop']) known[k] += block[k];
+    else {
+      for (const k of ['sets', 'reps', 'volume', 'volumeSets', 'failure', 'drop']) known[k] += block[k];
+      known.maxKg = Math.max(known.maxKg, block.maxKg);
+    }
   }
   return [...byKey.values()];
 }
@@ -89,10 +101,12 @@ function readWorkouts({ workouts, templates, now = Date.now(), timeZone }) {
       dropSets: sum(logged, 'drop'),
       superset: arr(w.exercises).some((ex) => isObj(ex) && typeof ex.superset_id === 'number'),
       described: Boolean(text(w.description)),
+      routine: Boolean(text(w.routine_id)),
+      media: arr(w.media).some((m) => isObj(m) && text(m.url)),
       blocks,
       exercises: named,
       exerciseCount: named.length,
-      topTitle: top ? shorten(top.title) : '',
+      topTitle: top ? shorten(plain(top.title)) : '',
       topSets: top?.sets ?? 0,
     });
   }
@@ -108,7 +122,7 @@ function compareWithPrevious(workout, earlier) {
       if (!before) continue;
       if (!before.volumeSets) break;
       const today = Math.floor(ex.volume + 1e-6);
-      return { title: shorten(ex.title), today, delta: today - Math.floor(before.volume + 1e-6), days: workout.day - earlier[i].day };
+      return { title: shorten(plain(ex.title)), today, delta: today - Math.floor(before.volume + 1e-6), days: workout.day - earlier[i].day };
     }
   }
   return null;
@@ -174,6 +188,19 @@ export function workoutFacts(input) {
 
 /** @typedef {ReturnType<typeof workoutFacts>[number]} Facts */
 
+/**
+ * Exercises whose weight in this workout beats every other session of the window that lifted them. It needs the
+ * whole window and at least one other session; a tie is nobody's record.
+ * @param {Facts} workout
+ * @param {Facts[]} all
+ */
+function recordsOf(workout, all) {
+  return workout.exercises.filter((e) => e.maxKg > 0).filter((e) => {
+    const others = all.filter((w) => w !== workout).flatMap((w) => w.exercises.filter((o) => o.key === e.key && o.maxKg > 0));
+    return others.length > 0 && others.every((o) => e.maxKg > o.maxKg);
+  }).map((e) => ({ exercise: shorten(e.title), weightKg: Math.round(e.maxKg * 100) / 100 }));
+}
+
 const render = (line, f) => (typeof line === 'function' ? line(f) : line);
 
 /**
@@ -218,7 +245,9 @@ export function buildFeed(input) {
   const picked = [];
   const contexts = [];
   const offered = new Map(CORE_REPLIES.map((r) => [r.key, 0]));
-  return workoutFacts(input).map((f) => {
+  const all = workoutFacts(input);
+  const complete = input.coverage?.complete === true;
+  return all.map((f) => {
     const comment = pickComment(f, picked.slice(-(FEED_SIZE - 1)));
     picked.push(comment);
     const { context, replies } = pickReplies(f, contexts.slice(-(FEED_SIZE - 1)), offered);
@@ -230,7 +259,8 @@ export function buildFeed(input) {
       durationMin: f.dur,
       volumeKg: f.volume,
       sets: f.sets,
-      exercises: f.blocks.slice(0, 3).map((e) => ({ title: e.title, sets: e.sets })),
+      exercises: f.blocks.slice(0, 3).map((e) => ({ title: e.title, sets: e.sets, thumb: e.thumb, art: e.art })),
+      records: complete ? recordsOf(f, all) : [],
       moreExercises: Math.max(0, f.blocks.length - 3),
       comment: { en: render(comment.en, f), es: render(comment.es, f) },
       mood: comment.mood,

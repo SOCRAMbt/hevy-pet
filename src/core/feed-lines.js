@@ -8,6 +8,9 @@
 /** @typedef {string | ((f: Facts) => string)} Line */
 /** @typedef {'smug'|'proud'|'shocked'|'confused'|'celebrating'|'flex'} Mood */
 
+/** A weight, converted to kg or lb by the interface. */
+const w = (x) => `{kg:${x}}`;
+
 const n = {
   en: (x) => x.toLocaleString('en-US'),
   es: (x) => x.toLocaleString('es-AR'),
@@ -81,20 +84,20 @@ export const COMMENTS = [
       (f) => `Este posteo lo auspicia ${f.topTitle}. ${f.topTitle} todavía no sabe.`],
   ]),
   ...group('up', 8, (f) => f.compare !== null && f.compare.delta > 0, [
-    ['celebrating', (f) => `${f.compare.title}: +${n.en(f.compare.delta)} kg of volume vs last time. I'd like to thank me.`,
-      (f) => `${f.compare.title}: +${n.es(f.compare.delta)} kg de volumen contra la última vez. Quiero agradecerme.`],
-    ['flex', (f) => `Up ${n.en(f.compare.delta)} kg on ${f.compare.title}. I've been practising my acceptance speech. It's about me.`,
-      (f) => `Subí ${n.es(f.compare.delta)} kg en ${f.compare.title}. Estuve ensayando el discurso. Habla de mí.`],
+    ['celebrating', (f) => `${f.compare.title}: +${w(f.compare.delta)} of volume vs last time. I'd like to thank me.`,
+      (f) => `${f.compare.title}: +${w(f.compare.delta)} de volumen contra la última vez. Quiero agradecerme.`],
+    ['flex', (f) => `Up ${w(f.compare.delta)} on ${f.compare.title}. I've been practising my acceptance speech. It's about me.`,
+      (f) => `Subí ${w(f.compare.delta)} en ${f.compare.title}. Estuve ensayando el discurso. Habla de mí.`],
   ]),
   ...group('down', 7, (f) => f.compare !== null && f.compare.delta < 0, [
-    ['smug', (f) => `${f.compare.title} volume down ${n.en(-f.compare.delta)} kg from last time. Deliberate. Mysterious. Art.`,
-      (f) => `${f.compare.title}: ${n.es(-f.compare.delta)} kg menos de volumen que la última vez. A propósito. Misterio. Arte.`],
-    ['confused', (f) => `${n.en(-f.compare.delta)} kg less ${f.compare.title} than last time. I was busy checking my likes.`,
-      (f) => `${n.es(-f.compare.delta)} kg menos de ${f.compare.title} que la otra vez. Estaba ocupado mirando mis likes.`],
+    ['smug', (f) => `${f.compare.title} volume down ${w(-f.compare.delta)} from last time. Deliberate. Mysterious. Art.`,
+      (f) => `${f.compare.title}: ${w(-f.compare.delta)} menos de volumen que la última vez. A propósito. Misterio. Arte.`],
+    ['confused', (f) => `${w(-f.compare.delta)} less ${f.compare.title} than last time. I was busy checking my likes.`,
+      (f) => `${w(-f.compare.delta)} menos de ${f.compare.title} que la otra vez. Estaba ocupado mirando mis likes.`],
   ]),
   ...group('identical', 8, (f) => f.compare !== null && f.compare.delta === 0, [
-    ['smug', (f) => `${f.compare.title}: ${n.en(f.compare.today)} kg of volume. Last time: ${n.en(f.compare.today)} kg. I call it brand consistency.`,
-      (f) => `${f.compare.title}: ${n.es(f.compare.today)} kg de volumen. La vez pasada: ${n.es(f.compare.today)} kg. Coherencia de marca.`],
+    ['smug', (f) => `${f.compare.title}: ${w(f.compare.today)} of volume. Last time: ${w(f.compare.today)}. I call it brand consistency.`,
+      (f) => `${f.compare.title}: ${w(f.compare.today)} de volumen. La vez pasada: ${w(f.compare.today)}. Coherencia de marca.`],
     ['confused', (f) => `Same ${f.compare.title} volume as last time, to the kilo. Either discipline or I reposted.`,
       (f) => `El mismo volumen de ${f.compare.title} que la otra vez, al kilo. O es disciplina o reposteé.`],
     ['shocked', (f) => `${f.compare.title}: identical volume to last time. The simulation is reusing my content.`,
@@ -162,21 +165,32 @@ export const COMMENTS = [
     ['smug', 'A superset. I don\'t know what\'s super about it. Me, probably.',
       'Una superserie. No sé qué tiene de súper. Debo ser yo.'],
   ]),
+  ...group('wrote', 9, (f) => f.described, [
+    ['smug', 'You wrote something under this one. I\'ve decided I wrote it. Stunning work by me.',
+      'Escribiste algo en este. Decidí que lo escribí yo. Tremendo lo mío.'],
+  ]),
+  ...group('media', 8, (f) => f.media, [
+    ['confused', 'There\'s media on this one. I reviewed it: not enough me.', 'Este tiene fotos o video. Las revisé: falto yo.'],
+  ]),
+  ...group('routine', 5, (f) => f.routine, [
+    ['smug', 'You followed a routine. I followed you. Only one of us is getting credit.',
+      'Vos seguiste una rutina. Yo te seguí a vos. Uno solo se lleva el crédito.'],
+  ]),
   ...group('described', 3, (f) => f.described, [
     ['confused', 'This one has a description. Haven\'t read it. Very proud of what I wrote.',
       'Este tiene descripción. No la leí. Estoy muy orgulloso de lo que escribí.'],
   ]),
   ...group('volume', 3, (f) => f.volume !== null && f.volume >= 500, [
-    ['flex', (f) => `${n.en(f.volume)} kg moved. By "us". By which I mean me, the account holder.`,
-      (f) => `${n.es(f.volume)} kg movidos. Por "nosotros". O sea yo, el titular de la cuenta.`],
-    ['proud', (f) => `${n.en(f.volume)} kg of volume. I held the phone for all of it.`,
-      (f) => `${n.es(f.volume)} kg de volumen. Yo sostuve el teléfono todo el tiempo.`],
-    ['celebrating', (f) => `${n.en(f.volume)} kg. Sponsors, my DMs are open. They are your DMs.`,
-      (f) => `${n.es(f.volume)} kg. Sponsors, tengo los mensajes abiertos. Son tus mensajes.`],
-    ['smug', (f) => `Humbled to announce I lifted ${n.en(f.volume)} kg. Humbled is a word I found.`,
-      (f) => `Con mucha humildad anuncio que levanté ${n.es(f.volume)} kg. "Humildad" es una palabra que encontré.`],
-    ['shocked', (f) => `${n.en(f.volume)} kg?? I only agreed to hold the phone.`,
-      (f) => `¿¿${n.es(f.volume)} kg?? Yo solo quedé en sostener el teléfono.`],
+    ['flex', (f) => `${w(f.volume)} moved. By "us". By which I mean me, the account holder.`,
+      (f) => `${w(f.volume)} movidos. Por "nosotros". O sea yo, el titular de la cuenta.`],
+    ['proud', (f) => `${w(f.volume)} of volume. I held the phone for all of it.`,
+      (f) => `${w(f.volume)} de volumen. Yo sostuve el teléfono todo el tiempo.`],
+    ['celebrating', (f) => `${w(f.volume)}. Sponsors, my DMs are open. They are your DMs.`,
+      (f) => `${w(f.volume)}. Sponsors, tengo los mensajes abiertos. Son tus mensajes.`],
+    ['smug', (f) => `Humbled to announce I lifted ${w(f.volume)}. Humbled is a word I found.`,
+      (f) => `Con mucha humildad anuncio que levanté ${w(f.volume)}. "Humildad" es una palabra que encontré.`],
+    ['shocked', (f) => `${w(f.volume)}?? I only agreed to hold the phone.`,
+      (f) => `¿¿${w(f.volume)}?? Yo solo quedé en sostener el teléfono.`],
   ]),
   ...group('sets', 2, (f) => f.sets >= 2, [
     ['smug', (f) => `${f.sets} sets. I felt every single one in MY arms. Emotionally.`,

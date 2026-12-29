@@ -23,10 +23,10 @@
     <p>To compute the numbers behind the jokes, such as how many workouts, which exercise repeats and how long sessions last, and to build the feed.</p>
 
     <h2>What is shown back to you</h2>
-    <p>Your Hevy username, workout titles, exercise names, dates, durations, volume and sets are shown to you in your own browser. Nothing is published or posted to Hevy. The likes and replies in the feed stay on the page and are gone when you reload it.</p>
+    <p>Your Hevy username, workout titles, exercise names, dates, durations, volume, sets and best weights are shown to you in your own browser. Exercise pictures are loaded by your browser straight from Hevy’s image storage (pump-app.s3.eu-west-2.amazonaws.com), with no referrer; that storage sees your IP address and which picture was asked for. Workout descriptions, routine and media are only checked for presence: nothing you wrote in them is shown.</p>
 
     <h2>Where it is kept</h2>
-    <p>Access tokens and workout data are kept only in the server’s memory, not on disk. A server restart erases them. Your browser holds a session cookie, your language choice and the ids of jokes you have already seen. Share images are drawn in your browser. They can contain your username, the workout title, exercise names, date, duration, volume and sets, and leave your browser only if you download or share them.</p>
+    <p>Access tokens and workout data are kept only in the server’s memory, not on disk. A server restart erases them. Your browser holds a session cookie, your language and kg/lb choices, the ids of jokes you have already seen, whether the takeover intro has played, and the id and start time of your newest workout, to tell you what is new next time (“Disconnect” erases that one). Share images are drawn in your browser. They can contain your username, the workout title, exercise names, date, duration, volume, sets, weights, your replies and totals for the period, and leave your browser only if you download or share them.</p>
 
     <h2>For how long</h2>
     <ul>
@@ -59,9 +59,9 @@
       <h2>Para qué</h2>
       <p>Para calcular los números detrás de los chistes (cuántos entrenos, qué ejercicio se repite, cuánto duran las sesiones) y armar el feed.</p>
       <h2>Qué se te muestra</h2>
-      <p>Tu nombre de usuario de Hevy, los títulos de tus entrenos, los nombres de los ejercicios, las fechas, las duraciones, el volumen y las series se te muestran a vos, en tu navegador. No se publica nada ni se sube nada a Hevy. Los me gusta y las respuestas del feed quedan en la página y se pierden al recargar.</p>
+      <p>Tu nombre de usuario de Hevy, los títulos de tus entrenos, los nombres de los ejercicios, las fechas, las duraciones, el volumen, las series y los mejores pesos se te muestran a vos, en tu navegador. Las fotos de los ejercicios las carga tu navegador directo desde el almacenamiento de imágenes de Hevy (pump-app.s3.eu-west-2.amazonaws.com), sin referrer; ese almacenamiento ve tu dirección IP y qué foto se pidió. De la descripción, la rutina y las fotos de un entreno solo se mira si existen: nada de lo que escribiste ahí se muestra. No se publica nada ni se sube nada a Hevy. Los me gusta y las respuestas del feed quedan en la página y se pierden al recargar.</p>
       <h2>Dónde queda</h2>
-      <p>Los tokens y los datos de entrenos quedan solo en la memoria del servidor, no en disco. Si el servidor se reinicia, se borran. Tu navegador guarda una cookie de sesión, el idioma elegido y los ids de los chistes que ya viste. Las imágenes para compartir se dibujan en tu navegador. Pueden incluir tu nombre de usuario, el título del entreno, los nombres de los ejercicios, la fecha, la duración, el volumen y las series, y salen de tu navegador solo si las descargás o compartís.</p>
+      <p>Los tokens y los datos de entrenos quedan solo en la memoria del servidor, no en disco. Si el servidor se reinicia, se borran. Tu navegador guarda una cookie de sesión, el idioma y la elección kg/lb, los ids de los chistes que ya viste, si ya pasó la presentación de la toma, y el id y la hora de inicio de tu entreno más nuevo, para avisarte qué hay nuevo la próxima vez (“Desconectar” borra ese dato). Las imágenes para compartir se dibujan en tu navegador. Pueden incluir tu nombre de usuario, el título del entreno, los nombres de los ejercicios, la fecha, la duración, el volumen, las series, los pesos, tus respuestas y los totales del período, y salen de tu navegador solo si las descargás o compartís.</p>
       <h2>Por cuánto tiempo</h2>
       <ul>
         <li>Los datos de entrenos se guardan en caché 5 minutos; después se vuelven a leer de Hevy cuando hacen falta. La copia vencida se borra de la memoria en unos 30 segundos.</li>

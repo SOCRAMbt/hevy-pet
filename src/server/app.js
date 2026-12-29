@@ -2,6 +2,7 @@ import http from 'node:http';
 import { analyze } from '../core/analyze.js';
 import { buildFeed } from '../core/feed.js';
 import { pickRoasts } from '../core/humor.js';
+import { buildAllTimeLine, buildCustody, buildMuscles, buildReport, buildWeeks } from '../core/takeover.js';
 import { resolveConfig } from './config.js';
 import { AppError } from './errors.js';
 import { createHevyClient } from './hevy.js';
@@ -189,6 +190,11 @@ export function createApp(input = {}) {
         // Only the OAuth grant tells us who this is; demo and key mode have no username.
         you: mode === 'oauth' ? session.username : null,
         feed: buildFeed(input),
+        report: { cards: buildReport(input, metrics) },
+        weeks: buildWeeks(input),
+        muscles: buildMuscles(metrics),
+        custody: buildCustody(metrics),
+        allTimeLine: buildAllTimeLine(metrics),
       });
     },
   };

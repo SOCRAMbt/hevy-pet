@@ -41,7 +41,10 @@ test('feed shape: newest first, at most 10, first 3 exercises, metrics rules', (
   const [p] = feed;
   assert.deepEqual([p.title, p.startTime, p.durationMin, p.volumeKg, p.sets, p.moreExercises],
     ['Big', list[0].start_time, 75, 1011, 5, 2]);
-  assert.deepEqual(p.exercises, [{ title: 'A', sets: 2 }, { title: 'Pull Up (Assisted)', sets: 1 }, { title: 'C', sets: 1 }]);
+  assert.deepEqual(p.exercises, [
+    { title: 'A', sets: 2, thumb: null, art: 'generic' }, { title: 'Pull Up (Assisted)', sets: 1, thumb: null, art: 'pulldown' },
+    { title: 'C', sets: 1, thumb: null, art: 'generic' },
+  ]);
 });
 
 test('missing data is null, never invented; invalid entries are skipped', () => {
@@ -171,7 +174,7 @@ test('copy makes no claim its condition cannot prove', () => {
     'any-3': ['Filmed the whole thing with the lens cap on. Raw, honest cinema.', 'Filmé todo con la tapa puesta. Cine crudo y honesto.'],
     'sameDay-1': ["Another workout, same day. I'm calling the earlier one the pilot.", 'Otro entreno el mismo día. Al anterior ya le digo el piloto.'],
     'wrongClock-2': ['"T", 23:05. I haven\'t set the clock since I stole it.', '"T", 23:05. No pongo en hora el reloj desde que me lo robé.'],
-    'volume-5': ['1,234 kg?? I only agreed to hold the phone.', '¿¿1.234 kg?? Yo solo quedé en sostener el teléfono.'],
+    'volume-5': ['{kg:1234}?? I only agreed to hold the phone.', '¿¿{kg:1234}?? Yo solo quedé en sostener el teléfono.'],
     'drop-1': ['A drop set? I searched the whole floor. Nothing. Someone is lying.', '¿Un drop set? Revisé todo el piso. Nada. Acá alguien miente.'],
     'described-1': ["This one has a description. Haven't read it. Very proud of what I wrote.",
       'Este tiene descripción. No la leí. Estoy muy orgulloso de lo que escribí.'],
