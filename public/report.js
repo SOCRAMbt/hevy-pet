@@ -27,7 +27,7 @@ async function render() {
   $('#report-prev').disabled = story.index === 0;
   $('#report-next').disabled = story.index === cards.length - 1;
   $('#report-progress').replaceChildren(...cards.map((_, i) => el('span', i <= story.index ? { class: 'done' } : {})));
-  const spoken = `${strings.reportStep.replace('{n}', String(story.index + 1)).replace('{total}', String(cards.length))} ${words.label}: ${words.big}. ${words.line}`;
+  const spoken = `${strings.reportStep.replace('{n}', String(story.index + 1)).replace('{total}', String(cards.length))} ${words.label.replace(/\.$/, '')}: ${words.big}. ${words.line}`;
   $('#report-text').textContent = spoken;
   canvas.setAttribute('aria-label', spoken);
   try {
