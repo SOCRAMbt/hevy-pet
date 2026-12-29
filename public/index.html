@@ -48,6 +48,7 @@
 
     <section id="screen-landing" class="screen landing" aria-labelledby="landing-title" hidden>
       <div class="hero">
+        <img class="hero-mascot" src="/mascot/smug.webp" width="943" height="1000" alt="">
         <h1 id="landing-title" tabindex="-1" data-i18n="heroTitle">A gorilla stole your account.</h1>
         <p class="pitch" data-i18n="pitch">He reposts your real Hevy workouts as his own, comments on them, and argues with you about it.</p>
         <p class="notice" id="landing-note" role="status" hidden></p>
@@ -146,7 +147,7 @@
         <div class="end">
           <p id="feed-note" data-testid="feed-note" hidden></p>
           <button type="button" class="btn" id="feed-refresh" data-i18n="refresh">Check for new workouts to steal</button>
-          <p class="hook" data-testid="feed-hook" data-i18n="comeBack">After your next workout, come back. He will have posted it already.</p>
+          <p class="hook" data-testid="feed-hook" data-i18n="comeBack">After your next workout, come back and connect. He will post it as his.</p>
           <div class="card invite">
             <p data-i18n="invitePitch">Know someone whose workouts deserve a new owner?</p>
             <button type="button" class="btn btn-primary" id="invite-feed" data-testid="invite-feed" data-i18n="invite">Send this to a friend</button>
@@ -217,7 +218,7 @@
     <p id="report-text" class="sr" role="status"></p>
     <canvas id="report-canvas" data-testid="report-canvas" width="1080" height="1920" role="img"></canvas>
     <p class="notice" id="report-note" role="status" hidden></p>
-    <p class="hook" id="report-hook" data-testid="report-hook" data-i18n="comeBack" hidden>After your next workout, come back. He will have posted it already.</p>
+    <p class="hook" id="report-hook" data-testid="report-hook" data-i18n="comeBack" hidden>After your next workout, come back and connect. He will post it as his.</p>
     <div class="actions">
       <button type="button" class="btn" id="report-prev" data-testid="report-prev" data-i18n="previous">Previous</button>
       <button type="button" class="btn" id="report-next" data-testid="report-next" autofocus data-i18n="nextCard">Next</button>

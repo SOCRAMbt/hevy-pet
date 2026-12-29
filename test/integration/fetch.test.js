@@ -39,6 +39,14 @@ test('stops early only when newest-first order passes the window', async (t) => 
   assert.equal(calls(mock, '/v1/workouts').length, 2);
 });
 
+test('two workouts with the same start do not break the early stop', async (t) => {
+  const workouts = history(80, 10);
+  workouts[1].start_time = workouts[0].start_time;
+  const { mock, c } = await connected(t, { mock: { workouts }, config: { maxWorkoutPages: 3 } });
+  assert.equal((await c.roasts()).body.metrics.coverage.complete, true);
+  assert.equal(calls(mock, '/v1/workouts').length, 2);
+});
+
 test('page cap: unordered or unfinished history is reported as incomplete', async (t) => {
   for (const workouts of [history(30).reverse(), history(30, 1)]) {
     const { c } = await connected(t, { mock: { workouts }, config: { maxWorkoutPages: 2 } });

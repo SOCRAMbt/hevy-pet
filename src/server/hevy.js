@@ -135,7 +135,7 @@ export function createHevyClient(config, sessions) {
         }
         workouts.push(w);
         const start = Date.parse(w?.start_time);
-        if (!(start < previous)) newestFirst = false;
+        if (!(start <= previous)) newestFirst = false; // two workouts may start together
         previous = start;
       }
       if (page >= pageCount) return { workouts, complete: true };

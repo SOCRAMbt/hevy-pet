@@ -1,0 +1,22 @@
+# The free host sleeps after 15 idle minutes. Keeps the demo awake while the contest is judged.
+# Delete this file after the winners are announced.
+name: keepalive
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: keepalive
+permissions: {}
+jobs:
+  ping:
+    if: github.repository == 'SOCRAMbt/hevy-pet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Ping the health check every 10 minutes for an hour
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS --max-time 90 https://hevy-pet.onrender.com/healthz || echo " ping failed"
+            sleep 600
+          done

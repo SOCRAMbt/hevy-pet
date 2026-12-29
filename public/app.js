@@ -520,6 +520,10 @@ async function loadRoasts({ focus = true, keepId = null, quiet = false } = {}) {
     state.inflight = null;
     if (error.code === 'not_connected') {
       await backToStart();
+      if (state.screen === 'landing') {
+        $('#landing-note').textContent = t().sessionGone;
+        $('#landing-note').hidden = false;
+      }
       return;
     }
     if (error.code === 'reauthorize') clearPersonal(); // the connection is over

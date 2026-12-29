@@ -34,15 +34,14 @@
 
 ### What does your project do, and who is it for?
 
-For Hevy users who send gym screenshots to friends. Connect Hevy and a baby gorilla takes over your account in front of
-you. Your recent workouts come back as a familiar feed posted by him: exercise pictures he photobombs, records he
-claims, comments built from your own log and arguments you can start and export. A five-card Gorilla Report sums up your
-last 90 days for stories, his profile charts your weeks, and after enough fighting he offers you a custody agreement.
-Every factual line has a condition in code. English and Spanish, kg or lb.
+For Hevy users who send gym screenshots to friends. A baby gorilla takes over your Hevy account: your recent workouts
+come back as his posts, with your name crossed out. Answer him and he has a comeback. Keep arguing and he offers you a
+custody agreement. A five-card Gorilla Report turns your last 90 days into stories. Every factual line has a condition
+in code. Read-only. English and Spanish, kg or lb.
 
-How to test: open the link, press "Connect Hevy" (or "Try the demo" for invented data), watch or skip the takeover, tap
-a reply under a post, open "Report" and "His profile". Reply five times to get the custody agreement. The free server
-can take about a minute to wake up.
+How to test: open the link and press "Connect Hevy" (or "Try the demo" for invented data). Tap a reply under a post,
+reply five times for the custody agreement, then open "Report". With your own account the report needs at least 3
+workouts in the last 90 days. The first load can take about a minute.
 
 ### How does your project use the Hevy API?
 
