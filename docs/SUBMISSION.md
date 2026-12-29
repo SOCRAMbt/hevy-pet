@@ -18,12 +18,12 @@
 | App name in the Developer Portal | Hevy Pet |
 | Public Client ID | 1ae6b35eb0bb5393a0a4b5e241f1c7ff |
 | New or existed before Hevy Labs? | New project (confirm) |
-| Built with | Claude; Other: Canva AI (mascot art). Add any other tool you used |
+| Built with | Claude and ChatGPT; Other: Canva AI (mascot art), HyperFrames (video) |
 | Category | **Funniest idea** |
 | Hevy user data is not used to train AI models | check |
 | Where can judges try it | https://hevy-pet.onrender.com |
 | Screenshots 1, 2, 3 | docs/screenshots/1-dashboard.png, 2-gorilla-report.png, 3-share-card.png |
-| Demo video (optional, max 2 min) | https://github.com/user-attachments/assets/14fa29a4-66e5-4a08-92c8-a9b8eecf527d (36 s) |
+| Demo video (optional, max 2 min) | https://cdn.jsdelivr.net/gh/SOCRAMbt/hevy-pet@main/docs/trailer/hevy-pet-video.mp4 (36 s) |
 | Stores or processes user data? | Yes |
 | Privacy policy URL | https://hevy-pet.onrender.com/privacy.html |
 | Agree to Labs rules and Developer Terms | check, after reading both |

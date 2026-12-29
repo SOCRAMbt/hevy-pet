@@ -87,17 +87,21 @@ function annotate(weeks, allTimed) {
 
   return weeks.map((w, i) => {
     let note = null;
+    let noteFor;
     if (i === weeks.length - 1) {
       note = both('This week is still airing. No spoilers.', 'Esta semana sigue al aire. Sin spoilers.');
     } else if (!w.workouts) {
       note = EMPTY_WEEK[empty++] ?? null;
     } else if (w === mostSets) {
+      noteFor = 'sets';
       note = both(`My most sets on this chart: ${w.sets}. Please frame this bar.`,
         `Mi récord de series en este gráfico: ${w.sets}. Enmarquen esta barra.`);
     } else if (w === mostVolume) {
+      noteFor = 'volumeKg';
       note = both(`${kg(w.volumeKg)}. Tallest volume bar. I climbed it to see my fans. Both of them.`,
         `${kg(w.volumeKg)}. La barra de volumen más alta. Me subí para ver a mis fans. A los dos.`);
     } else if (w === longest) {
+      noteFor = 'durationMin';
       note = both(`${w.durationMin} minutes, the longest week here. The extended cut nobody asked for.`,
         `${w.durationMin} minutos, la semana más larga acá. La versión extendida que nadie pidió.`);
     } else if (w === active[0]) {
@@ -108,7 +112,7 @@ function annotate(weeks, allTimed) {
       note = once('copy', both(`${w.sets} ${one ? 'set' : 'sets'}, same as the week before. I copy my own homework.`,
         `${w.sets} ${one ? 'serie' : 'series'}, igual que la semana anterior. Me copio de mi propia tarea.`));
     }
-    return { ...w, note };
+    return noteFor ? { ...w, note, noteFor } : { ...w, note };
   });
 }
 

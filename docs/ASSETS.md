@@ -15,3 +15,9 @@ AI-generated images: check Canva's AI terms before commercial use.
 
 - `public/art/*.webp`: gorilla exercise pictures; nine generated with Canva AI from the mascot, eight composed from existing mascot poses. Details in `public/art/README.md`.
 - `public/og.png`, `docs/readme/`: made from the project's own screens and mascot.
+
+## Source image and video
+
+- `assets/mascot/source-approved.png`: made by the project owner with ChatGPT (OpenAI image generation).
+- `docs/trailer/hevy-pet-video.mp4`: composed with HyperFrames from recordings of the app's demo mode. Music and
+  effects are synthesised by the project's own script; no samples or third-party audio.

@@ -490,7 +490,7 @@ function showError(code, { focus = true } = {}) {
 
 // ---------------------------------------------------------------- flows
 
-async function loadRoasts({ focus = true, keepId = null } = {}) {
+async function loadRoasts({ focus = true, keepId = null, quiet = false } = {}) {
   const request = ++state.request;
   state.inflight?.abort();
   const controller = new AbortController();
@@ -523,6 +523,7 @@ async function loadRoasts({ focus = true, keepId = null } = {}) {
       return;
     }
     if (error.code === 'reauthorize') clearPersonal(); // the connection is over
+    else if (quiet && state.data) { toast(t().refreshFailed); return; } // keep what is already on screen
     fail(error.code);
   }
 }
@@ -815,7 +816,15 @@ $('#unit-toggle').addEventListener('click', () => {
 $('#nav-share').addEventListener('click', () => (feedPosts().length ? sharePost(feedPosts()[0]) : sharePinned()));
 $('#format-post').addEventListener('click', () => { poster.story = false; renderPoster(); });
 $('#format-story').addEventListener('click', () => { poster.story = true; renderPoster(); });
-$('#feed-refresh').addEventListener('click', () => loadRoasts({ focus: false, keepId: currentRoast()?.id ?? 'none' }));
+$('#feed-refresh').addEventListener('click', async (event) => {
+  const button = /** @type {HTMLButtonElement} */ (event.currentTarget);
+  const known = () => (state.data ? JSON.stringify([state.data.metrics?.workouts, (state.data.feed ?? []).map((p) => p.id)]) : '');
+  const before = known();
+  button.disabled = true;
+  await loadRoasts({ focus: false, keepId: currentRoast()?.id ?? 'none', quiet: true });
+  button.disabled = false;
+  if (state.screen === 'dashboard' && before === known() && !document.querySelector('.toast')) toast(t().nothingNew);
+});
 $('#share-download').addEventListener('click', downloadPoster);
 $('#share-native').addEventListener('click', sharePoster);
 $('#share-close').addEventListener('click', () => $('#share-dialog').close());

@@ -99,7 +99,7 @@ export const STRINGS = {
     demo: 'Try the demo',
     keyConnect: 'Use this server’s API key',
     oauthMissing: 'Connecting a Hevy account is not set up on this server yet. The demo works, with invented data.',
-    reassure: 'Read-only: reads your username, workouts and exercise list. Nothing in Hevy changes, nothing is published, no one else receives them. Kept in server memory, not on disk. Disconnect and it is gone.',
+    reassure: 'Read-only: reads your username, workouts and exercise list. Nothing in Hevy changes, nothing is published, only the hosting provider handles them. Kept in server memory, not on disk. Disconnect and it is gone.',
     privacyMore: 'What is read, exactly',
     loading: 'Hold on. He is logging in as you.',
     newBanner: 'Fresh history. The legend is still in its first chapter.',

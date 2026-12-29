@@ -50,7 +50,7 @@ function chart(options) {
     const peak = Math.max(0, ...weeks.map((week) => week[view.metric] || 0));
     top.textContent = peak ? valueText(view.metric, peak, lang, unit, strings) : '';
     const w = weeks[view.week];
-    const note = withUnits(w.note?.[lang], lang, unit);
+    const note = !w.noteFor || w.noteFor === view.metric ? withUnits(w.note?.[lang], lang, unit) : '';
     readout.replaceChildren(el('b', {}, valueText(view.metric, w[view.metric], lang, unit, strings)), ` ${strings.weekOf.toLowerCase()} ${weekName(w.start, lang)}`);
     remark.replaceChildren(...(note ? [el('div', { class: 'comment him' },
       el('img', { class: 'avatar avatar-sm', src: '/mascot/avatar.png', alt: '', width: '30', height: '30' }),

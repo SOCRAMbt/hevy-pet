@@ -154,7 +154,7 @@ test('stolen post: replies get a comeback, likes toggle, both survive a language
 });
 
 test('stolen post: share as 4:5 and 9:16 PNG', async ({ page }) => {
-  await fixture(page, { you: 'marcos', feed: [FIXTURE_POST] });
+  await fixture(page, { you: 'alex', feed: [FIXTURE_POST] });
   await demo(page);
   await page.getByTestId('post-share').click();
   const canvas = page.getByTestId('share-canvas');

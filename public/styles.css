@@ -287,7 +287,7 @@ body[data-view="feed"] #profile-page, body[data-view="profile"] #view-feed { dis
 .hero h1 { font-size: clamp(2.2rem, 9vw, 3.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
 .pitch { font-size: 1.0625rem; max-width: 32em; }
 .fineprint { font-size: 0.8rem; color: var(--muted); max-width: 42em; }
-.fineprint a { display: inline-block; padding: 0.75rem 0; }
+.fineprint a { padding: 0.75rem 0; }
 .sample { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .sample > p { font-size: 0.8rem; color: var(--muted); }
 

@@ -45,6 +45,9 @@ export function createLimiter({ max, windowMs }, now) {
 
 export function clientIp(req, trustProxy) {
   if (trustProxy) {
+    // Cloudflare, in front of the host, overwrites this header; the last forwarded hop may be its own proxy.
+    const edge = String(req.headers['cf-connecting-ip'] || '').trim();
+    if (edge) return edge;
     const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
     if (forwarded) return forwarded;
   }
