@@ -9,11 +9,13 @@
 </picture>
 </a>
 
-### [Open the app](https://hevy-pet.onrender.com) · [Video, 36 s](docs/trailer/hevy-pet-video.mp4) · [Watch it happen](#screenshots-look-at-me) · [Run it yourself](#installation-moving-me-in) · [En español](#en-español)
+### [Open the app](https://hevy-pet.onrender.com) · [Video, 36 s](https://github.com/user-attachments/assets/14fa29a4-66e5-4a08-92c8-a9b8eecf527d) · [Watch it happen](#screenshots-look-at-me) · [Run it yourself](#installation-moving-me-in) · [En español](#en-español)
 
 Free hosting: the first visit can take about a minute. No account needed for the demo.
 
 Independent project. Not affiliated with, endorsed by or operated by Hevy.
+
+https://github.com/user-attachments/assets/14fa29a4-66e5-4a08-92c8-a9b8eecf527d
 
 </div>
 
