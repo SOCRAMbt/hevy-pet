@@ -1,5 +1,8 @@
 /* Look measured from hevy.com: blue primary, flat white cards on a pale page, no heavy borders.
    Text blues and greys are one step darker than measured so small text passes AA. */
+/* Figtree, SIL Open Font License: fonts/OFL.txt */
+@font-face { font-family: "Figtree"; src: url("/fonts/figtree.ttf") format("truetype"); font-weight: 300 900; font-display: swap; }
+
 :root {
   --primary: #008cff;
   --primary-fill: #0071ce; /* white text on it: 4.9:1 */

@@ -1,4 +1,5 @@
 # Assets
+- `public/fonts/figtree.ttf`: Figtree, from github.com/google/fonts (ofl/figtree), SIL OFL 1.1 (`public/fonts/OFL.txt`).
 | File | What | Origin |
 |---|---|---|
 | assets/mascot/source-approved.png | approved hero (flex + point) | provided by owner |
