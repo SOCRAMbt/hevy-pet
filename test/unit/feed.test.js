@@ -264,3 +264,14 @@ test('ten identical workouts still get ten different comments', () => {
   }));
   assert.equal(new Set(feed.map((p) => p.comment.es)).size, 10);
 });
+
+test('weekday lines follow the local day, and a one-set record is not bragged about in plural', () => {
+  // NOW is Monday 2026-06-15, so one day back is a Sunday.
+  const monday = facts([wk('x', 0, { hour: 9 })], 'x');
+  const sunday = facts([wk('x', 1)], 'x');
+  assert.deepEqual([eligible(monday).has('monday'), eligible(monday).has('sunday')], [true, false]);
+  assert.deepEqual([eligible(sunday).has('monday'), eligible(sunday).has('sunday')], [false, true]);
+  const one = facts([wk('x', 1, { exercises: [ex('A', times(1))] }), wk('b', 2, { exercises: [] }), wk('c', 3, { exercises: [] })], 'x');
+  assert.equal(one.mostSets, true);
+  assert.equal(eligible(one).has('mostSets'), false);
+});

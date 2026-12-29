@@ -20,6 +20,7 @@
   <link rel="icon" href="/mascot/avatar.png" type="image/png">
   <link rel="apple-touch-icon" href="/mascot/icon-180.png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/delight.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -39,6 +40,8 @@
       <button type="button" class="btn" id="lang-toggle" data-testid="lang-toggle" lang="es">Español</button>
     </div>
   </header>
+
+  <p class="offline-pill" id="offline-pill" data-testid="offline-pill" role="status" data-i18n="offlinePill" hidden></p>
 
   <main id="main" tabindex="-1">
     <noscript><p class="notice">HEVY PET needs JavaScript. The gorilla cannot read without it.</p></noscript>
@@ -95,7 +98,9 @@
         <img src="/mascot/flex.webp" width="928" height="1000" alt="">
         <span class="spinner" aria-hidden="true"></span>
         <h1 id="loading-title" role="status" tabindex="-1" data-i18n="loading">Hold on. He is logging in as you.</h1>
+        <p class="loading-line" id="loading-line" aria-hidden="true"></p>
       </div>
+      <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </section>
 
     <section id="screen-dashboard" class="screen layout" data-testid="dashboard" aria-labelledby="roast-text" hidden>
@@ -103,9 +108,10 @@
         <div id="view-feed" class="column">
         <p class="notice" id="new-banner" data-i18n="newBanner" hidden>Fresh history. The legend is still in its first chapter.</p>
         <article class="card" id="pinned" data-testid="pinned">
+          <p class="stolen-stamp" data-testid="stolen-stamp" data-i18n="stolenStamp">Stolen</p>
           <p class="pin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg><span data-i18n="pinned">Pinned by him</span></p>
           <div class="post-head">
-            <img class="avatar" src="/mascot/avatar.png" width="44" height="44" alt="">
+            <button type="button" class="poke" data-testid="poke" aria-label="Poke the gorilla" data-i18n-label="pokeLabel"><img class="avatar" src="/mascot/avatar.png" width="44" height="44" alt=""></button>
             <p class="who" id="pinned-who"></p>
           </div>
           <div class="roast">
@@ -140,12 +146,17 @@
         <div class="end">
           <p id="feed-note" data-testid="feed-note" hidden></p>
           <button type="button" class="btn" id="feed-refresh" data-i18n="refresh">Check for new workouts to steal</button>
+          <p class="hook" data-testid="feed-hook" data-i18n="comeBack">After your next workout, come back. He will have posted it already.</p>
+          <div class="card invite">
+            <p data-i18n="invitePitch">Know someone whose workouts deserve a new owner?</p>
+            <button type="button" class="btn btn-primary" id="invite-feed" data-testid="invite-feed" data-i18n="invite">Send this to a friend</button>
+          </div>
         </div>
         </div>
         <div id="profile-page" class="column" data-testid="profile-page"></div>
       </div>
       <aside class="card profile" id="profile" data-testid="profile" aria-label="His profile" data-i18n-label="navProfile">
-        <img class="avatar avatar-lg" src="/mascot/avatar.png" width="72" height="72" alt="">
+        <button type="button" class="poke" data-testid="poke-profile" aria-label="Poke the gorilla" data-i18n-label="pokeLabel"><img class="avatar avatar-lg" src="/mascot/avatar.png" width="72" height="72" alt=""></button>
         <p class="who" id="profile-who"></p>
         <dl class="counts">
           <div><dt id="count-label">Workouts</dt><dd id="count-workouts"></dd></div>
@@ -174,9 +185,13 @@
 
     <section id="screen-error" class="screen solo" data-testid="error" aria-labelledby="error-title" hidden>
       <div class="card">
-        <img src="/mascot/shocked.webp" width="803" height="1000" alt="The baby gorilla holding his face in shock" data-i18n-alt="altError">
+        <div class="cry" id="cry">
+          <img data-testid="error-art" data-art="1" src="/mascot/shocked.webp" width="803" height="1000" alt="">
+          <span class="tears" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
         <h1 id="error-title" tabindex="-1"></h1>
         <p id="error-body"></p>
+        <p class="cry-line" id="cry-line" data-testid="cry-line" role="status" hidden></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="error-primary"></button>
           <button type="button" class="btn" id="error-secondary"></button>
@@ -189,6 +204,7 @@
     <p data-i18n="disclaimer">Independent project. Not affiliated with, endorsed by or operated by Hevy.</p>
     <p>
       <a href="/privacy.html" data-testid="privacy-link" data-i18n="privacy">Privacy</a>
+      <button type="button" class="linklike" id="invite-foot" data-testid="invite-foot" data-i18n="invite">Send this to a friend</button>
       <button type="button" class="linklike" id="disconnect" data-testid="disconnect" data-i18n="disconnect" aria-haspopup="dialog" hidden>Disconnect</button>
     </p>
   </footer>
@@ -201,6 +217,7 @@
     <p id="report-text" class="sr" role="status"></p>
     <canvas id="report-canvas" data-testid="report-canvas" width="1080" height="1920" role="img"></canvas>
     <p class="notice" id="report-note" role="status" hidden></p>
+    <p class="hook" id="report-hook" data-testid="report-hook" data-i18n="comeBack" hidden>After your next workout, come back. He will have posted it already.</p>
     <div class="actions">
       <button type="button" class="btn" id="report-prev" data-testid="report-prev" data-i18n="previous">Previous</button>
       <button type="button" class="btn" id="report-next" data-testid="report-next" autofocus data-i18n="nextCard">Next</button>
@@ -214,6 +231,7 @@
     <h2 id="custody-title"></h2>
     <p class="muted" id="custody-window"></p>
     <ol id="custody-clauses" class="clauses"></ol>
+    <p class="signed-stamp" id="custody-stamp" data-i18n="custodyStamp" aria-hidden="true" hidden>SIGNED</p>
     <p class="notice" id="custody-after" data-testid="custody-after" role="status" hidden></p>
     <div class="actions">
       <button type="button" class="btn btn-primary" id="custody-sign" data-testid="custody-sign"></button>

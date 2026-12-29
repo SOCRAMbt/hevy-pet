@@ -2,18 +2,73 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f7f9fb">
   <title>HEVY PET — Nothing here</title>
   <link rel="icon" href="/mascot/avatar.png" type="image/png">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/404.css">
+  <script type="module" src="/404.js"></script>
 </head>
-<body>
-  <main class="screen solo">
-    <div class="card">
-      <img src="/mascot/confused.webp" width="1000" height="1000" alt="The baby gorilla scratching his head">
-      <h1>Nothing here. He is claiming it anyway.</h1>
-      <p lang="es">Acá no hay nada. Probá desde el inicio.</p>
-      <div class="actions"><a class="btn btn-primary" href="/">Back to start</a></div>
+<body class="nf">
+  <header class="top">
+    <a class="brand nf-home" href="/">HEVY <span>PET</span></a>
+    <div class="tools">
+      <button type="button" class="btn" id="nf-lang" data-testid="nf-lang" lang="es" hidden>Español</button>
+    </div>
+  </header>
+
+  <main class="nf-main">
+    <section class="nf-stage" aria-labelledby="nf-title">
+      <div class="nf-scene">
+        <p class="nf-digit nf-digit-l" aria-hidden="true">4</p>
+        <div class="nf-zero">
+          <span class="nf-plate" aria-hidden="true"></span>
+          <button type="button" class="nf-gorilla" id="nf-gorilla" data-testid="nf-gorilla" aria-label="Poke him">
+            <img id="nf-art" src="/mascot/lost.webp" width="1000" height="1000" alt="" draggable="false">
+          </button>
+          <span class="nf-pops" id="nf-pops" aria-hidden="true"></span>
+        </div>
+        <p class="nf-digit nf-digit-r" aria-hidden="true">4</p>
+      </div>
+      <p class="nf-hint" id="nf-hint" data-t="hint" hidden>Tap him. See what happens to your address.</p>
+      <h1 id="nf-title"><span class="sr">404. </span><span data-t="title">Nothing here. He is claiming it anyway.</span></h1>
+    </section>
+
+    <div class="nf-side">
+      <article class="card nf-post" id="nf-post">
+        <div class="post-head">
+          <img class="avatar" src="/mascot/avatar.png" width="44" height="44" alt="">
+          <div>
+            <p class="who" data-t="who">The gorilla</p>
+            <p class="when" data-t="when">Just now</p>
+          </div>
+        </div>
+        <h2 class="post-title" data-t="postTitle">Workout not found</h2>
+        <dl class="stats">
+          <div><dt data-t="duration">Duration</dt><dd>0 min</dd></div>
+          <div><dt data-t="sets">Sets</dt><dd>0</dd></div>
+          <div><dt data-t="taken">Addresses taken</dt><dd id="nf-count" data-testid="nf-count">0</dd></div>
+        </dl>
+
+        <div class="nf-address">
+          <p class="nf-label" data-t="address">The page you asked for</p>
+          <p class="nf-path"><s id="nf-old" data-testid="nf-old" hidden></s> <span id="nf-path" data-testid="nf-path">—</span></p>
+          <span class="nf-stamp" data-t="stamp" aria-hidden="true">HIS NOW</span>
+        </div>
+
+        <p class="nf-comment" role="status" data-testid="nf-comment"><b data-t="who">The gorilla</b> <span id="nf-line">I looked everywhere. Under the bench too. It is mine now.</span></p>
+      </article>
+
+      <div class="actions nf-actions">
+        <a class="btn btn-primary" href="/" data-t="home">Back to start</a>
+        <button type="button" class="btn" id="nf-back" data-testid="nf-back" data-t="back" hidden>Go back</button>
+        <button type="button" class="btn btn-quiet" id="nf-reclaim" data-testid="nf-reclaim" data-t="reclaim" hidden>Take it back</button>
+      </div>
+
+      <p class="nf-other" lang="es" id="nf-other">Acá no hay nada. Él la reclama igual.</p>
+      <p class="nf-legal" data-t="legal">Independent project. Not affiliated with Hevy.</p>
     </div>
   </main>
 </body>

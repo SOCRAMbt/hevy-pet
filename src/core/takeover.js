@@ -1,7 +1,7 @@
 // The takeover: exercise art, his weekly chart and the Gorilla Report. Pure and deterministic.
 // Weights travel as {kg:123} tokens so the interface can show them in kg or lb.
 import { DEFAULT_TITLE, WINDOW_DAYS, formatterFor, localParts, text } from './analyze.js';
-import { workoutFacts } from './feed.js';
+import { hash, workoutFacts } from './feed.js';
 import { shorten } from './jokes.js';
 
 const IMAGE_HOST = 'pump-app.s3.eu-west-2.amazonaws.com';
@@ -152,23 +152,39 @@ const WEEKDAYS = [
 
 const card = (id, mood, big, label, line) => ({ id, mood, big, label, line });
 
-function heist(list, n) {
+/** Stable until the newest workout changes, so the report is worth reopening after training. */
+const pick = (seed, id, lines) => lines[hash(`${seed}:${id}`) % lines.length];
+
+function heist(list, n, seed) {
   const minutes = total(list, 'dur');
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   const time = h ? `${h} h ${m} min` : `${m} min`;
   const line = list.every((w) => w.dur !== null)
-    ? both(`${time} of training, and I was sitting down for every second of it.`,
-      `${time} de entreno, y yo estuve sentado cada segundo.`)
-    : both('You did the work. I did the paperwork.', 'Vos hiciste el esfuerzo. Yo hice los trámites.');
+    ? pick(seed, 'heist', [
+      both(`${time} of training, and I was sitting down for every second of it.`,
+        `${time} de entreno, y yo estuve sentado cada segundo.`),
+      both(`${time} of your life, now part of my legacy. Lovely doing business.`,
+        `${time} de tu vida, ahora parte de mi legado. Un placer hacer negocios.`),
+      both(`${time} of footage. In the director's cut it is all reaction shots of me.`,
+        `${time} de material. En la versión del director son todas caras mías.`),
+    ])
+    : pick(seed, 'heist', [
+      both('You did the work. I did the paperwork.', 'Vos hiciste el esfuerzo. Yo hice los trámites.'),
+      both('Possession is nine tenths of the law. I possess the post.', 'La posesión vale más que el título. El posteo lo tengo yo.'),
+    ]);
   return card('heist', 'smug', both(String(n)), both('workouts now under my name', 'entrenos ahora a mi nombre'), line);
 }
 
-function haul(metrics) {
+function haul(metrics, seed) {
   if (metrics.volumeKg !== null) {
     return card('haul', 'flex', both(kg(metrics.volumeKg)), both('lifted. Legally, by me.', 'levantados. Legalmente, por mí.'),
-      both('My part was holding the phone. Have you SEEN how heavy phones are getting?',
-        'Mi parte fue sostener el teléfono. ¿VISTE lo pesados que vienen los teléfonos?'));
+      pick(seed, 'haul', [
+        both('My part was holding the phone. Have you SEEN how heavy phones are getting?',
+          'Mi parte fue sostener el teléfono. ¿VISTE lo pesados que vienen los teléfonos?'),
+        both('I supervised every kilo from a safe distance: the future.', 'Supervisé cada kilo desde una distancia prudente: el futuro.'),
+        both('Please address all applause to the account holder. Hi.', 'Todos los aplausos al titular de la cuenta. Hola.'),
+      ]));
   }
   const label = metrics.sets === 1 ? both('set, filed under my name', 'serie, archivada a mi nombre')
     : both('sets, all filed under my name', 'series, todas archivadas a mi nombre');
@@ -177,7 +193,7 @@ function haul(metrics) {
       'Las conté con los dedos de las manos. Después con los de los pies. Después leí tu registro.'));
 }
 
-function obsession(metrics) {
+function obsession(metrics, seed) {
   const { title, sessions } = metrics.topExercise;
   const n = metrics.workouts;
   if (sessions >= 2) {
@@ -185,7 +201,11 @@ function obsession(metrics) {
       ? both(`in all ${n} workouts. All. Of. Them.`, `en los ${n} entrenos. En. Todos.`)
       : both(`showed up in ${sessions} of ${n} workouts`, `apareció en ${sessions} de ${n} entrenos`);
     return card('obsession', 'shocked', both(safe(title)), label,
-      both('It\'s my signature move now. You just hold the pen.', 'Ya es mi firma. Vos solo me sostenés la lapicera.'));
+      pick(seed, 'obsession', [
+        both('It\'s my signature move now. You just hold the pen.', 'Ya es mi firma. Vos solo me sostenés la lapicera.'),
+        both('We have been seen together too often to deny it.', 'Ya nos vieron juntos demasiadas veces para negarlo.'),
+        both('I am launching a fragrance with the same name.', 'Voy a lanzar un perfume con el mismo nombre.'),
+      ]));
   }
   return card('variety', 'confused', fmtNumber(metrics.distinctExercises), both('different exercises', 'ejercicios distintos'),
     both('Fear of commitment? No. A diversified portfolio.', '¿Miedo al compromiso? No. Cartera diversificada.'));
@@ -240,7 +260,8 @@ function brand(list, metrics) {
 export function buildReport(input, metrics) {
   if (!metrics.coverage.complete || metrics.workouts < 3 || !metrics.topExercise) return [];
   const list = workoutFacts(input);
-  return [heist(list, metrics.workouts), haul(metrics), obsession(metrics), schedule(list), brand(list, metrics)];
+  const seed = list[list.length - 1]?.id ?? '';
+  return [heist(list, metrics.workouts, seed), haul(metrics, seed), obsession(metrics, seed), schedule(list), brand(list, metrics)];
 }
 
 /** A line about the whole account, from Hevy's own workout count. @param {{ coverage: {totalOnAccount: number|null} }} metrics */

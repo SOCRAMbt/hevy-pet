@@ -169,3 +169,10 @@ test('custody agreement: real counts from a complete window, or nothing', () => 
   assert.equal(buildCustody(analyze(input([wk('a', 1)]))), null);
   assert.equal(buildCustody(analyze(input([wk('a', 1), wk('b', 3)], partial))), null);
 });
+
+test('report punchlines are stable for the same history and change as new workouts arrive', () => {
+  const list = [wk('a', 9), wk('b', 7), wk('c', 5)];
+  const lines = (id) => report(input([...list, wk(id, 1)])).slice(0, 3).map((c) => c.line.en).join('|');
+  assert.equal(lines('n1'), lines('n1'));
+  assert.ok(new Set(Array.from({ length: 12 }, (_, i) => lines(`n${i}`))).size > 1);
+});

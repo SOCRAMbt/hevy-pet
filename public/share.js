@@ -4,6 +4,8 @@ import { exerciseLines, formatWhen, moreLine, postStats } from './feed.js';
 import { withUnits } from './logic.js';
 
 const W = 1080;
+/** Printed on every exported image: a picture that travels has to say where it came from. */
+export const SITE = 'hevy-pet.onrender.com';
 const PAGE = '#f7f9fb';
 const CARD = '#ffffff';
 const CHIP = '#f2f4f7';
@@ -131,7 +133,8 @@ function frame(ctx, H, card, when) {
   ctx.fillStyle = '#fff';
   ctx.fillText('PET', tagX + 12, base);
   const after = tagX + pet + 48;
-  line(ctx, card.tagline, after, base + 10, W - 48 - after, 28, 600, MUTED);
+  line(ctx, card.tagline, after, base - 8, W - 48 - after, 26, 600, MUTED);
+  line(ctx, SITE, after, base + 26, W - 48 - after, 32, 800, PRIMARY_FILL);
   const small = fit(ctx, card.disclaimer, { width: W - 96, height: 52, max: 22, min: 16, weight: 400, leading: 1.15 });
   ctx.font = font(small.size);
   ctx.fillStyle = MUTED;
@@ -428,7 +431,7 @@ export function drawReportCard(canvas, card) {
   ctx.fillStyle = STRIKE;
   ctx.fillRect(LEFT - 4, 1745, width + 8, 4);
   line(ctx, card.gorilla, LEFT + width + 18, 1724, INNER - width - 18, 38, 800);
-  line(ctx, `HEVY PET · ${card.tagline}${card.demo ? ` · ${card.demoStamp}` : ''}`, LEFT, 1786, INNER, 30, 700, PRIMARY_FILL);
+  line(ctx, `${SITE} · ${card.demo ? card.demoStamp : card.tagline}`, LEFT, 1786, INNER, 30, 700, PRIMARY_FILL);
   const small = fit(ctx, card.disclaimer, { width: INNER, height: 60, max: 24, min: 18, weight: 400, leading: 1.15 });
   ctx.font = font(small.size);
   ctx.fillStyle = MUTED;

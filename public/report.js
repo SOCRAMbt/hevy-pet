@@ -1,11 +1,12 @@
 /** The Gorilla Report: a tap-through story. Each card is the 9:16 canvas itself, so what you see is what you save. */
 
 import { el } from './feed.js';
-import { loadImage, downloadFile } from './media.js';
+import { buzz, confetti, toast } from './delight.js';
+import { loadImage, downloadFile, shareFile } from './media.js';
 import { drawReportCard } from './share.js';
 import { MOOD_FILE, withUnits } from './logic.js';
 
-const story = { index: 0, token: 0, /** @type {any} */ options: null, /** @type {File|null} */ file: null };
+const story = { index: 0, token: 0, /** @type {any} */ options: null, /** @type {File|null} */ file: null, finished: false, swipedAt: 0 };
 const $ = (selector) => /** @type {any} */ (document.querySelector(selector));
 
 /** The words of one card, in the chosen language and unit. */
@@ -24,6 +25,7 @@ async function render() {
   $('#report-save').disabled = true;
   $('#report-share').hidden = true;
   $('#report-note').hidden = true;
+  $('#report-hook').hidden = story.index !== cards.length - 1;
   $('#report-prev').disabled = story.index === 0;
   $('#report-next').disabled = story.index === cards.length - 1;
   $('#report-progress').replaceChildren(...cards.map((_, i) => el('span', i <= story.index ? { class: 'done' } : {})));
@@ -57,6 +59,11 @@ function go(step) {
   if (next === story.index) return;
   story.index = next;
   render();
+  buzz(8);
+  if (next === story.options.cards.length - 1 && !story.finished) {
+    story.finished = true;
+    confetti();
+  }
   // A button that just became disabled drops focus to the page, and the arrow keys with it.
   const focused = /** @type {any} */ (document.activeElement);
   if (focused?.disabled || !$('#report-dialog').contains(focused)) $(next ? '#report-prev' : '#report-next').focus();
@@ -66,6 +73,7 @@ function go(step) {
 export function openReport(options) {
   story.options = options;
   story.index = 0;
+  story.finished = false;
   $('#report-dialog').showModal();
   render();
   $('#report-next').focus();
@@ -84,7 +92,17 @@ export function clearReport() {
 
 $('#report-prev').addEventListener('click', () => go(-1));
 $('#report-next').addEventListener('click', () => go(1));
+let from = null;
+$('#report-canvas').addEventListener('pointerdown', (event) => { from = event.clientX; });
+$('#report-canvas').addEventListener('pointerup', (event) => {
+  const moved = from === null ? 0 : event.clientX - from;
+  from = null;
+  if (Math.abs(moved) < 50) return;
+  story.swipedAt = event.timeStamp;
+  go(moved < 0 ? 1 : -1);
+});
 $('#report-canvas').addEventListener('click', (event) => {
+  if (story.swipedAt && event.timeStamp - story.swipedAt < 400) return;
   const box = event.target.getBoundingClientRect();
   go(event.clientX - box.left < box.width / 3 ? -1 : 1);
 });
@@ -93,11 +111,16 @@ $('#report-dialog').addEventListener('keydown', (event) => {
   if (event.key === 'ArrowRight') go(1);
 });
 $('#report-close').addEventListener('click', () => $('#report-dialog').close());
-$('#report-save').addEventListener('click', () => story.file && downloadFile(story.file));
+$('#report-save').addEventListener('click', () => {
+  if (!story.file) return;
+  downloadFile(story.file);
+  buzz();
+  toast(story.options.strings.savedToast);
+});
 $('#report-share').addEventListener('click', async () => {
   if (!story.file) return;
   try {
-    await navigator.share({ files: [story.file] });
+    await shareFile(story.file, story.options.strings.inviteText);
   } catch (error) {
     if (error.name !== 'AbortError') note(story.options.strings.shareFailed);
   }

@@ -2,11 +2,12 @@ import { STRINGS } from './i18n.js';
 import { UI_STRINGS } from './strings-ui.js';
 import { closeOnBackdrop, goTo, resetHistory, watchHistory } from './history.js';
 import { drawArgument, drawCustody, drawPoster, drawStolenPost } from './share.js';
-import { loadImage, downloadFile } from './media.js';
+import { loadImage, downloadFile, shareFile } from './media.js';
 import { openReport, clearReport, cardText } from './report.js';
 import { renderProfile } from './profile.js';
 import { playTakeover } from './takeover.js';
 import { renderFeed, fillWho } from './feed.js';
+import { buzz, clearToast, confetti, countUp, invite, loadingLines, replay, startDelight, toast } from './delight.js';
 import { MOOD_FILE, artSrc, errorKey, isSmallAccount, plainWeights, posterWindow, seenForReload, withUnits } from './logic.js';
 
 /** @returns {any} */
@@ -116,6 +117,7 @@ function show(screen, { focus = true } = {}) {
   state.screen = screen;
   document.body.dataset.screen = screen;
   for (const name of SCREENS) $(`#screen-${name}`).hidden = name !== screen;
+  loadingLines($('#loading-line'), screen === 'loading' ? t().loadingLines : null);
   renderChrome();
   if (!focus) return;
   const heading = $(`#screen-${screen} h1`);
@@ -233,6 +235,7 @@ function renderData(focus) {
   renderStolen();
   renderExtras();
   show('dashboard', { focus });
+  if (focus) countWorkouts();
   if (!store.get(stateKey('takeover'))) {
     store.set(stateKey('takeover'), '1');
     takeover();
@@ -290,6 +293,7 @@ function openCustody() {
   $('#custody-after').hidden = true;
   $('#custody-sign').hidden = false;
   $('#custody-export').hidden = true;
+  $('#custody-stamp').hidden = true;
   $('#custody-dialog').showModal();
 }
 
@@ -298,6 +302,9 @@ function signCustody() {
   $('#custody-after').hidden = false;
   $('#custody-export').hidden = false;
   $('#custody-export').focus();
+  $('#custody-stamp').hidden = false;
+  confetti();
+  buzz([20, 40, 60]);
 }
 
 function shareCustody() {
@@ -338,12 +345,14 @@ function renderExtras() {
 }
 
 function setView(view) {
+  const arrived = view === 'profile' && state.view !== 'profile';
   state.view = view;
   document.body.dataset.view = view;
   for (const link of document.querySelectorAll('.nav a[data-view]')) {
     if (link.getAttribute('data-view') === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (arrived && state.data) countWorkouts();
 }
 
 function renderUnit() {
@@ -391,6 +400,54 @@ function renderStolen() {
   note.textContent = t().feedNone;
 }
 
+const countWorkouts = () => countUp($('#count-workouts'), state.data?.metrics?.workouts ?? 0, (n) => new Intl.NumberFormat(locale()).format(n));
+
+/** Errors that mean the sign-in itself has to start again. Everything else is worth retrying. */
+const SIGN_IN = ['access_denied', 'invalid_state', 'exchange_failed', 'reauthorize', 'oauth_not_configured'];
+
+/** Attempts in a row that did not go through. He takes each one worse, up to the fourth. */
+let failures = 0;
+
+function fail(code, options) {
+  if (!SIGN_IN.includes(errorKey(t().errors, code))) failures += 1;
+  showError(code, options);
+  replay($('#cry'), 'bump');
+}
+
+/** Something went through. If he had been crying, he pretends he had not. */
+function recovered() {
+  if (failures > 1) toast(t().recovered);
+  failures = 0;
+}
+
+const CRY_ART = ['shocked', 'sad-2', 'sad-3', 'sad-4'];
+
+/** All four are fetched while there is still a connection: offline is exactly when they are needed. */
+function preloadCry() {
+  const box = $('#cry');
+  for (let stage = 2; stage <= CRY_ART.length; stage++) {
+    const image = document.createElement('img');
+    image.dataset.art = String(stage);
+    image.dataset.testid = 'error-art';
+    image.alt = '';
+    image.hidden = true;
+    // A missing drawing leaves the surprised one in its place.
+    image.addEventListener('error', () => { image.dataset.missing = 'true'; if (!image.hidden) paintCry(Number($('#screen-error').dataset.stage)); });
+    image.src = `/mascot/${CRY_ART[stage - 1]}.webp`;
+    box.prepend(image);
+  }
+}
+
+function paintCry(stage) {
+  $('#screen-error').dataset.stage = String(stage);
+  const images = /** @type {HTMLImageElement[]} */ ([...document.querySelectorAll('#cry img')]);
+  const wanted = images.find((i) => i.dataset.art === String(stage) && !i.dataset.missing) ?? images.find((i) => i.dataset.art === '1');
+  for (const image of images) {
+    image.hidden = image !== wanted;
+    image.alt = image === wanted ? t().cryAlt[Math.max(0, stage - 1)] : '';
+  }
+}
+
 function showError(code, { focus = true } = {}) {
   const strings = t();
   const known = errorKey(strings.errors, code);
@@ -402,7 +459,12 @@ function showError(code, { focus = true } = {}) {
   const primary = $('#error-primary');
   const secondary = $('#error-secondary');
   const oauth = Boolean(state.status?.oauthConfigured);
-  const signIn = ['access_denied', 'invalid_state', 'exchange_failed', 'reauthorize', 'oauth_not_configured'].includes(known);
+  const signIn = SIGN_IN.includes(known);
+  const stage = signIn ? 0 : Math.min(CRY_ART.length, Math.max(1, failures));
+  paintCry(stage);
+  const cry = $('#cry-line');
+  cry.hidden = signIn;
+  cry.textContent = signIn ? '' : strings.cryLines[stage - 1];
 
   if (!signIn) {
     primary.textContent = strings.retry;
@@ -451,6 +513,7 @@ async function loadRoasts({ focus = true, keepId = null } = {}) {
     if (!Array.isArray(data.roasts) || !data.roasts.length || !data.metrics) throw new ApiError('bad_response', 502);
     state.data = data;
     state.index = Math.max(0, data.roasts.findIndex((r) => r.id === wanted));
+    recovered();
     renderData(focus);
   } catch (error) {
     if (request !== state.request) return;
@@ -460,7 +523,7 @@ async function loadRoasts({ focus = true, keepId = null } = {}) {
       return;
     }
     if (error.code === 'reauthorize') clearPersonal(); // the connection is over
-    showError(error.code);
+    fail(error.code);
   }
 }
 
@@ -481,6 +544,7 @@ function clearPersonal() {
   for (const id of ['#profile-page', '#report-teaser']) $(id).replaceChildren();
   for (const id of ['#report-card', '#nav-report']) $(id).hidden = true;
   state.said.clear();
+  clearToast();
   for (const id of ['#feed', '#facts', '#pinned-who', '#profile-who']) $(id).replaceChildren();
   for (const id of ['#count-workouts', '#facts-title', '#roast-text', '#evidence', '#feed-note', '#empty-title', '#empty-evidence']) $(id).textContent = '';
   for (const id of ['#mascot', '#share-canvas']) $(id).removeAttribute('aria-label');
@@ -507,7 +571,7 @@ async function connectWith(path, body) {
     await refreshStatus();
     await loadRoasts();
   } catch (error) {
-    showError(error.code);
+    fail(error.code);
   } finally {
     for (const b of buttons) b.removeAttribute('disabled');
   }
@@ -528,9 +592,10 @@ async function backToStart() {
       await refreshStatus();
     }
   } catch (error) {
-    showError(error.code);
+    fail(error.code);
     return;
   }
+  recovered();
   forgetNewest();
   clearPersonal();
   show('landing');
@@ -571,12 +636,15 @@ async function start() {
   try {
     await refreshStatus();
   } catch (e) {
-    showError(e.code === 'offline' ? 'offline' : e.code, { focus: false });
+    fail(e.code, { focus: false });
     return;
   }
   if (error) showError(error, { focus: false });
   else if (state.status.connected) await loadRoasts({ focus: false });
-  else show('landing', { focus: false });
+  else {
+    recovered();
+    show('landing', { focus: false });
+  }
 }
 
 // ---------------------------------------------------------------- share
@@ -664,12 +732,21 @@ function showShareNote(message) {
 function downloadPoster() {
   if (!poster.file) return;
   downloadFile(poster.file);
+  saved($('#share-download'));
+}
+
+/** The button itself says it worked, then goes back to its own name. */
+function saved(button) {
+  button.textContent = t().savedShort;
+  buzz();
+  toast(t().savedToast);
+  setTimeout(() => { button.textContent = t()[button.getAttribute('data-i18n')]; }, 1800);
 }
 
 async function sharePoster() {
   if (!poster.file) return;
   try {
-    await navigator.share({ files: [poster.file] });
+    await shareFile(poster.file, t().inviteText);
   } catch (error) {
     if (error.name !== 'AbortError') showShareNote(t().shareFailed);
   }
@@ -681,12 +758,21 @@ $('#demo').addEventListener('click', () => connectWith('/api/demo', { scenario: 
 $('#key-connect').addEventListener('click', () => connectWith('/api/key'));
 $('#connect').addEventListener('click', (event) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  // Leaving for Hevy without a connection would land on the browser's own error page.
+  if (!navigator.onLine) {
+    event.preventDefault();
+    fail('offline');
+    return;
+  }
   show('loading');
 });
 $('#next-roast').addEventListener('click', () => {
   if (!state.data) return;
   state.index = (state.index + 1) % state.data.roasts.length;
   renderRoast();
+  replay($('#mascot'), 'hop');
+  replay($('#roast-text'), 'swap');
+  buzz();
 });
 $('#empty-retry').addEventListener('click', () => loadRoasts());
 
@@ -746,8 +832,36 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) start();
 });
 
+for (const id of ['#invite-feed', '#invite-foot']) $(id).addEventListener('click', () => invite(t()));
+
+// Skipping to the content must not count as leaving the page you are on.
+$('.skip').addEventListener('click', (event) => {
+  event.preventDefault();
+  $('#main').focus();
+});
+
+function connectivity() {
+  $('#offline-pill').hidden = navigator.onLine;
+}
+window.addEventListener('offline', connectivity);
+window.addEventListener('online', () => {
+  connectivity();
+  // On the crying screen, try again for them.
+  if (state.screen === 'error' && state.errorCode === 'offline') $('#error-primary').click();
+});
+
+// The tab notices when you look away.
+document.addEventListener('visibilitychange', () => {
+  const away = document.hidden && Boolean(state.data);
+  document.title = away ? t().awayTitle : t().title;
+  $('link[rel="icon"]').href = away ? '/mascot/sad-2.webp' : '/mascot/avatar.png';
+});
+
 watchHistory(setView, () => Boolean(state.data));
 for (const id of ['#share-dialog', '#report-dialog']) closeOnBackdrop($(id));
 setView('feed');
 applyLanguage();
+connectivity();
+startDelight({ strings: t, onRefresh: () => $('#feed-refresh').click() });
+preloadCry();
 start();

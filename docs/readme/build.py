@@ -35,7 +35,7 @@ class Art:
 
     def __init__(self, width, height, label, css=""):
         self.w, self.h, self.label, self.css = width, height, label, css
-        self.defs, self.body = {}, []
+        self.defs, self.body, self.shared = {}, [], []
 
     def width(self, text, size, weight=500):
         font = FONTS[weight]
@@ -88,7 +88,7 @@ class Art:
         svg = (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" '
             f'width="{self.w}" height="{self.h}" role="img" aria-label="{self.label}">'
-            f'<title>{self.label}</title><style>{self.css}</style><defs>{paths}</defs>'
+            f'<title>{self.label}</title><style>{self.css}</style><defs>{paths}{"".join(self.shared)}</defs>'
             f'{"".join(self.body)}</svg>\n')
         (OUT / name).write_text(svg, encoding="utf-8")
 
@@ -270,6 +270,76 @@ def signature(theme):
     a.save(f"signature-{theme}.svg")
 
 
+# The sadness ladder. The un-animated state shows every stage, so nothing depends on motion.
+STAGES = (
+    ("shocked", "Try 1", "Surprised."),
+    ("sad-2", "Try 2", "One small tear."),
+    ("sad-3", "Try 3", "Crying."),
+    ("sad-4", "Try 4 and after", "Inconsolable."),
+)
+LADDER_CSS = """
+.stage,.sob{transform-box:fill-box;transform-origin:center}
+.stage{animation:turn 8s infinite both}
+.s1{animation-delay:2s}.s2{animation-delay:4s}.s3{animation-delay:6s}
+.sob{animation:sob .5s ease-in-out infinite}
+@keyframes turn{0%,25%,100%{transform:scale(1)}8%,18%{transform:scale(1.045)}}
+@keyframes sob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.stage,.sob{animation:none}}
+"""
+
+
+def ladder(theme, tall):
+    t = THEMES[theme]
+    label = ("Four drawings of the baby gorilla, one per failed reconnection attempt: surprised, one small tear, "
+             "crying, inconsolable. From the fourth attempt on he stays inconsolable.")
+    cols = 2 if tall else 4
+    w, h = 288, 336
+    a = Art(cols * w + (cols + 1) * 16, (4 // cols) * h + (4 // cols + 1) * 16, label, LADDER_CSS)
+    for i, (mood, when, caption) in enumerate(STAGES):
+        x, y = 16 + (i % cols) * (w + 16), 16 + (i // cols) * (h + 16)
+        a.open(f"stage s{i}")
+        a.rect(x, y, w, h, t["card"], 20, f'stroke="{t["line"]}" stroke-width="1.5"')
+        if i == 3:
+            a.open("sob")
+        a.image(x + 24, y + 16, 240, 240, data_uri(ROOT / f"public/mascot/{mood}.webp", 300))
+        if i == 3:
+            a.close()
+        a.text(x + w / 2, y + 284, when, 24, t["ink"], 900, anchor="middle")
+        a.text(x + w / 2, y + 316, caption, 22, t["muted"], anchor="middle")
+        a.close()
+    a.save(f"ladder{'-tall' if tall else ''}-{theme}.svg")
+
+
+# Exercise art as a slow conveyor belt. The tiles are light in both themes: his fur disappears on a dark page.
+REEL = (
+    ("bench", "Bench"), ("squat", "Squat"), ("deadlift", "Deadlift"), ("shoulder", "Shoulders"),
+    ("curl", "Curls"), ("pulldown", "Pulldown"), ("row", "Row"), ("legpress", "Leg press"),
+    ("lateral", "Raises"), ("triceps", "Triceps"), ("incline", "Incline"), ("cardio", "Cardio"),
+)
+
+
+def reel():
+    t = THEMES["light"]
+    step = 174
+    span = step * len(REEL)
+    css = (f".belt{{animation:belt 42s linear infinite}}@keyframes belt{{to{{transform:translateX(-{span}px)}}}}"
+           "@media (prefers-reduced-motion:reduce){.belt{animation:none}}")
+    a = Art(1200, 210, "The gorilla posing with exercise equipment: " +
+            ", ".join(name.lower() for _, name in REEL) + ".", css)
+    a.open("belt")
+    for i in range(len(REEL) + 7):  # seven extra tiles cover the width while the belt wraps around
+        key, name = REEL[i % len(REEL)]
+        x = 8 + i * step
+        a.rect(x, 8, 158, 194, t["card"], 20, f'stroke="{t["line"]}" stroke-width="2"')
+        a.add(f'<use href="#art-{key}" x="{x + 9}" y="16"/>')
+        a.text(x + 79, 186, name, 20, t["ink"], 700, anchor="middle")
+    a.close()
+    for key, _ in REEL:
+        uri = data_uri(ROOT / f"public/art/{key}.webp", 160)
+        a.shared.append(f'<image id="art-{key}" width="140" height="140" href="{uri}"/>')
+    a.save("reel.svg")
+
+
 def avatar_png():
     img = Image.open(ROOT / "public/mascot/avatar.png").convert("RGBA")
     img.resize((96, 96), Image.LANCZOS).save(OUT / "gorilla.png", optimize=True)
@@ -281,4 +351,8 @@ if __name__ == "__main__":
         hero_tall(theme)
         thread(theme)
         signature(theme)
+        if all((ROOT / f"public/mascot/{mood}.webp").exists() for mood, *_ in STAGES):
+            ladder(theme, tall=False)
+            ladder(theme, tall=True)
+    reel()
     avatar_png()

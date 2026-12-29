@@ -11,7 +11,7 @@ const plain = (s) => s.replaceAll('{', '(').replaceAll('}', ')');
 const RECORD_TYPES = new Set(['weight_reps', 'bodyweight_weighted']);
 
 /** FNV-1a: the same workout id always lands on the same line. */
-function hash(s) {
+export function hash(s) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;

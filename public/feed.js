@@ -1,5 +1,6 @@
 /** The stolen feed. Workout titles, exercise names and usernames are untrusted: text nodes only. */
 
+import { burst, buzz, toast, typeBack } from './delight.js';
 import { artSrc, formatWeight, hevyWorkoutUrl, locale, thumbSrc, withUnits } from './logic.js';
 
 const AVATAR = '/mascot/avatar.png';
@@ -139,7 +140,11 @@ function realHevy(post, text, { demo, strings }) {
   control.addEventListener('click', () => {
     const failed = () => { status.textContent = strings.copyFailed; };
     if (!navigator.clipboard) return failed();
-    navigator.clipboard.writeText(text).then(() => { status.textContent = demo ? strings.copied : strings.copiedPaste; }, failed);
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = demo ? strings.copied : strings.copiedPaste;
+      toast(strings.copiedToast, { silent: true });
+      buzz();
+    }, failed);
   });
   return el('div', { class: 'real-row' }, control, status);
 }
@@ -218,7 +223,11 @@ function postCard(post, index, { you, lang, strings, liked, said, onShare, unit,
     const chip = el('button', { type: 'button', class: 'reply', 'data-testid': 'reply' }, withUnits(reply.you?.[lang], lang, unit));
     chip.addEventListener('click', () => {
       said.set(post.id, [...(said.get(post.id) ?? []), reply.id]);
-      thread.append(...exchange(reply, lang, strings, true, unit));
+      const rows = exchange(reply, lang, strings, true, unit);
+      thread.append(...rows);
+      typeBack(rows[1]);
+      buzz();
+      burst(card.querySelector('.post-head .avatar'), 5);
       chip.remove();
       argue.hidden = false;
       onReply();
@@ -226,14 +235,17 @@ function postCard(post, index, { you, lang, strings, liked, said, onShare, unit,
       if (next) next.focus({ preventScroll: true });
       else {
         chips.hidden = true;
+        spent.hidden = false;
         thread.focus({ preventScroll: true });
       }
     });
     chips.append(chip);
   }
   chips.hidden = !chips.querySelector('button');
+  const spent = el('p', { class: 'spent', 'data-testid': 'spent' }, strings.spent);
+  spent.hidden = !replies.length || !chips.hidden;
   answer.addEventListener('click', () => (chips.querySelector('button') ?? thread).focus());
-  card.append(chips, argue);
+  card.append(chips, spent, argue);
   if (said0) card.append(realHevy(post, said0, { demo, strings }));
   return card;
 }

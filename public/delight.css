@@ -1,0 +1,116 @@
+/* The small things. Transform and opacity only; reduced motion is handled in styles.css and delight.js. */
+
+/* ---------------- browser surfaces and touch ---------------- */
+html { accent-color: var(--primary-fill); scrollbar-color: #c3ccd5 transparent; caret-color: var(--primary); -webkit-tap-highlight-color: rgb(0 140 255 / 0.12); }
+.btn, .reply, .nav-item, .bar button, .formats button, .real, .poke { transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1), filter 0.16s; }
+.btn:active:not(:disabled), .reply:active, .nav-item:active, .bar button:active, .formats button:active, .real:active, .poke:active { transform: scale(0.95); }
+.reply:hover .icon, .bar button:hover .icon { transform: rotate(-8deg) scale(1.1); }
+.bar .icon { transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.bar button[aria-pressed="true"] .icon { animation: thumb 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes thumb { 40% { transform: scale(1.5) rotate(-18deg); } }
+
+/* ---------------- the gorilla reacts ---------------- */
+.poke { flex: none; display: block; padding: 0; border: 0; border-radius: 50%; background: none; }
+.profile .poke { width: 72px; margin: 0 auto 0.5rem; }
+.profile .poke .avatar { margin: 0; }
+.wiggle { animation: wiggle 0.5s ease-in-out; }
+@keyframes wiggle { 20% { transform: rotate(-14deg) scale(1.12); } 45% { transform: rotate(11deg) scale(1.12); } 70% { transform: rotate(-6deg); } }
+#mascot.hop { animation: hop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); transform-origin: bottom; }
+@keyframes hop { 30% { transform: translateY(-14px) scale(1.04, 0.97); } 65% { transform: translateY(0) scale(1.05, 0.95); } }
+#roast-text.swap, .loading-line.swap { animation: swap 0.3s ease-out; }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } }
+#screen-loading img, #screen-empty img { animation: breathe 2.4s ease-in-out infinite; transform-origin: bottom; }
+.report-card > img { transform-origin: bottom; transition: transform 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.report-card:hover > img { transform: scale(1.08) rotate(-3deg); }
+@keyframes breathe { 50% { transform: scale(1.025, 1.04); } }
+
+/* ---------------- typing ---------------- */
+.typing { display: flex; gap: 4px; width: max-content; margin-left: 2.4rem; padding: 0.75rem 0.8rem; border-radius: 12px; background: var(--chip); }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: dot 0.9s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dot { 30% { transform: translateY(-5px); opacity: 0.5; } }
+.comment.fresh.him { animation-delay: 0s; }
+.spent { font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem; }
+
+/* ---------------- toast, bananas, confetti ---------------- */
+.toast { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--tabs) + 1rem); transform: translateX(-50%); width: max-content; max-width: min(24rem, calc(100vw - 2rem)); margin: 0; padding: 0.7rem 1rem; border-radius: 999px; background: var(--text); color: #fff; font-weight: 600; font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; pointer-events: none; animation: toast 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+dialog .toast { margin: 0; }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 16px); } }
+.fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.fx > * { position: absolute; top: 0; left: 0; }
+.fx-banana { width: 22px; height: 22px; fill: #ffd23f; stroke: #7a5200; stroke-width: 1.4; stroke-linejoin: round; }
+.fx-paper { width: 8px; height: 13px; border-radius: 2px; }
+
+/* ---------------- offline: it gets sadder, up to a point ---------------- */
+.cry { position: relative; display: flex; justify-content: center; }
+.cry img { transform-origin: bottom; }
+.cry.bump img { animation: bump 0.45s ease-out; }
+#screen-error[data-stage="3"] .cry img { animation: sniff 2.2s ease-in-out infinite; }
+#screen-error[data-stage="4"] .cry img { animation: sob 0.9s ease-in-out infinite; }
+@keyframes bump { 30% { transform: scale(1.06, 0.93); } 60% { transform: scale(0.97, 1.04); } }
+@keyframes sniff { 8%, 24% { transform: translateY(-5px); } 16%, 32% { transform: none; } }
+@keyframes sob { 20% { transform: translateY(-4px) rotate(-2.5deg); } 50% { transform: scale(1.04, 0.95); } 75% { transform: translateY(-3px) rotate(2.5deg); } }
+.tears i { position: absolute; top: 42%; width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 65% 65% 40% 40%; background: #4db1ff; opacity: 0; display: none; }
+.tears i:nth-child(odd) { left: calc(50% - 42px); }
+.tears i:nth-child(even) { left: calc(50% + 32px); }
+[data-stage="2"] .tears i:nth-child(-n + 1), [data-stage="3"] .tears i:nth-child(-n + 4), [data-stage="4"] .tears i { display: block; animation: tear 1.6s ease-in infinite; }
+.tears i:nth-child(2) { animation-delay: 0.5s !important; }
+.tears i:nth-child(3) { animation-delay: 0.9s !important; margin-left: -14px; }
+.tears i:nth-child(4) { animation-delay: 1.2s !important; margin-left: 14px; }
+.tears i:nth-child(5) { animation-delay: 0.3s !important; margin-left: -30px; }
+.tears i:nth-child(6) { animation-delay: 0.7s !important; margin-left: 30px; }
+.tears i:nth-child(7) { animation-delay: 1s !important; margin-left: -46px; }
+.tears i:nth-child(8) { animation-delay: 1.4s !important; margin-left: 46px; }
+@keyframes tear { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(110px) scale(1); } }
+.cry img, .tears { position: relative; z-index: 1; }
+.tears { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cry-line { font-weight: 700; color: var(--link); }
+
+/* ---------------- loading ---------------- */
+.loading-line { min-height: 1.45rem; color: var(--muted); }
+#screen-loading { flex-direction: column; align-items: center; gap: 1rem; }
+.skeleton { width: 100%; max-width: 440px; display: grid; gap: 0.6rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.skeleton i { display: block; height: 12px; border-radius: 6px; background: var(--chip); animation: shimmer 1.2s ease-in-out infinite; }
+.skeleton i:first-child { width: 44px; height: 44px; border-radius: 50%; }
+.skeleton i:nth-child(2) { width: 45%; }
+.skeleton i:nth-child(3) { width: 80%; animation-delay: 0.15s; }
+.skeleton i:nth-child(4) { width: 65%; animation-delay: 0.3s; }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+
+/* ---------------- peek and pull ---------------- */
+.peek { position: fixed; z-index: 19; right: -6px; bottom: calc(var(--tabs) + 0.5rem); width: 72px; height: 72px; padding: 0; border: 3px solid var(--card); border-radius: 50%; background: #f3ead8; box-shadow: 0 6px 18px rgb(25 26 27 / 0.22); transform: rotate(-16deg); animation: peek 0.6s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.peek img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+@keyframes peek { from { transform: translateX(110%) rotate(20deg); } }
+body[data-screen="dashboard"] { overscroll-behavior-y: contain; }
+html { overscroll-behavior-y: contain; }
+.pull { position: fixed; z-index: 30; top: -44px; left: 50%; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem 0.35rem 0.4rem; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: 0.8rem; white-space: nowrap; pointer-events: none; }
+.pull img { width: 30px; height: 30px; border-radius: 50%; transition: transform 0.25s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.pull.armed img { transform: rotate(360deg) scale(1.15); }
+
+/* ---------------- dialogs, views, trophies, bars ---------------- */
+dialog[open]:not(#takeover) { animation: pop 0.26s cubic-bezier(0.2, 1, 0.3, 1); }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
+body[data-view="profile"] #profile-page > *, body[data-view="profile"] #profile { animation: swap 0.3s ease-out; }
+.pop .icon { animation: trophy 0.8s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes trophy { 0% { transform: scale(0.3) rotate(-30deg); } 60% { transform: scale(1.45) rotate(12deg); } }
+.track span { transform-origin: left; animation: widen 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes widen { from { transform: scaleX(0); } }
+.signed-stamp { width: max-content; margin: 0 auto 0.9rem; padding: 0.2rem 0.9rem; border: 4px solid var(--strike); border-radius: 8px; color: #b3261e; font-size: 1.5rem; font-weight: 900; transform: rotate(-8deg); animation: stamped 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes stamped { from { opacity: 0; transform: scale(2.4) rotate(-20deg); } }
+
+/* ---------------- it is stolen, and worth coming back to ---------------- */
+#pinned { position: relative; overflow: clip; } /* the stamp lands from 2.4x: without this it widens phones for a moment */
+#pinned .pin { padding-right: 7rem; }
+.stolen-stamp { position: absolute; top: 0.7rem; right: 0.7rem; padding: 0.05rem 0.55rem; border: 3px solid var(--strike); border-radius: 6px; color: #b3261e; font-size: 1.05rem; font-weight: 900; text-transform: uppercase; transform: rotate(8deg); animation: stamped 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.nudge .reply { animation: nudge 0.7s ease-in-out; }
+.nudge .reply:nth-of-type(2) { animation-delay: 0.1s; }
+.nudge .reply:nth-of-type(3) { animation-delay: 0.2s; }
+@keyframes nudge { 35% { transform: scale(1.08) rotate(-2deg); } 70% { transform: scale(0.98) rotate(1deg); } }
+.hook { font-weight: 700; color: var(--text); text-align: center; max-width: 24rem; margin-inline: auto; }
+
+/* ---------------- send it on, offline pill ---------------- */
+.invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; text-align: left; color: var(--text); width: 100%; }
+.invite p { flex: 1; min-width: 12rem; font-weight: 600; }
+#invite-foot { color: var(--link); }
+.offline-pill { padding: 0.45rem 1rem; background: #ffd23f; font-weight: 600; font-size: 0.85rem; text-align: center; }
