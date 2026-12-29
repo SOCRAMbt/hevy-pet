@@ -5,6 +5,8 @@ and lets you export the roast as a poster.
 
 Independent project. Not affiliated with, endorsed by or operated by Hevy.
 
+**Try it:** https://hevy-pet.onrender.com (free instance: the first visit can take about a minute).
+
 ## Run it
 Requires Node 22.9+. No runtime dependencies.
 

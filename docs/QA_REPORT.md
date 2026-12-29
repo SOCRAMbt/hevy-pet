@@ -9,6 +9,7 @@
 | Browser review in Chrome (landing, demo dashboard, poster, console) | VERIFIED, no console errors seen |
 | Independent red team | first pass rejected (3 high, 7 medium); re-review approved; its minor items fixed afterwards without a third review |
 | Real Hevy OAuth and data (localhost:3210, one account) | VERIFIED: consent, code exchange, dashboard, roasts, poster preview, disconnect, denial, reconnect; no console errors seen |
+| Live deployment (https://hevy-pet.onrender.com): consent, callback, dashboard, poster preview, health, security headers | VERIFIED |
 | Real token refresh (after 1 h), PNG export of a real poster, figures cross-checked against the Hevy app | NOT DONE |
 | Docker image | NOT DONE (never built) |
 | Real phones, Safari, native share, screen reader, contrast tool | NOT DONE |

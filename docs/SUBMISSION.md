@@ -6,8 +6,8 @@ The intake form (reportedly a Typeform) has not been seen; adjust these answers 
 - **Project:** HEVY PET
 - **Main award category:** Funniest Idea
 - **One line:** Your workouts. His ego. A muscular baby gorilla reads your real Hevy log and takes credit for all of it.
-- **Live link:** TODO after deployment
-- **Repository:** TODO after publishing
+- **Live link:** https://hevy-pet.onrender.com
+- **Repository:** https://github.com/SOCRAMbt/hevy-pet
 - **Screenshots:** docs/screenshots/ (three, synthetic demo data). **Trailer:** docs/trailer/hevy-pet-trailer.mp4
 
 ## Description
