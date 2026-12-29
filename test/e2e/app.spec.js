@@ -313,6 +313,8 @@ test('his profile: weekly bars, his note and the muscle split', async ({ page })
   await chart.getByRole('button', { name: /7 Dec|Dec 7/ }).click();
   await expect(chart).toContainText('500 kg');
   await expect(page.getByTestId('muscle-split')).toContainText('Chest');
+  await expect(page.getByTestId('record-list')).toContainText('Bench Press');
+  await expect(page.getByTestId('record-list')).toContainText('100 kg');
   await noOverflow(page);
 });
 
@@ -348,4 +350,48 @@ test('a newer workout than last time is marked', async ({ page }) => {
   await page.reload();
   await expect(page.getByTestId('dashboard')).toBeVisible();
   await expect(page.getByTestId('away')).toHaveCount(0);
+});
+
+test('Back closes a dialog, then returns from his profile to the feed where you were', async ({ page }) => {
+  await demo(page);
+  await page.getByTestId('post').nth(2).scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await page.getByTestId('nav-profile').click();
+  await expect(page.getByTestId('profile-page')).toBeVisible();
+  await page.getByTestId('takeover-replay').click();
+  await expect(page.getByTestId('takeover')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('takeover')).toBeHidden();
+  await expect(page.getByTestId('profile-page')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('post').first()).toBeAttached();
+  await expect(page.getByTestId('profile-page')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before - 50);
+  await expect(page.getByTestId('dashboard')).toBeVisible();
+});
+
+test('a tap outside closes the share dialog', async ({ page }) => {
+  await demo(page);
+  await page.getByTestId('share-open').click();
+  await expect(page.getByTestId('share-canvas')).toBeVisible();
+  await page.mouse.click(3, 3);
+  await expect(page.getByTestId('share-canvas')).toBeHidden();
+});
+
+test('the report keeps the keyboard on its first and last card', async ({ page }) => {
+  await rich(page);
+  await demo(page);
+  await page.getByTestId('report-open').click();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Enter');
+  await expect(page.getByTestId('report-canvas')).toHaveAttribute('aria-label', /Card 5 of 5/);
+  await expect(page.getByTestId('report-prev')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('report-canvas')).toHaveAttribute('aria-label', /Card 4 of 5/);
+});
+
+test('a wrong address gets a page, the API stays JSON', async ({ page, request }) => {
+  const response = await page.goto('/nope');
+  expect(response.status()).toBe(404);
+  await expect(page.getByRole('link', { name: 'Back to start' })).toBeVisible();
+  expect((await request.get('/api/nope', { headers: { accept: 'text/html' } })).headers()['content-type']).toContain('application/json');
 });

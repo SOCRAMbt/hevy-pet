@@ -54,11 +54,12 @@ function clamp(ctx, lines, max, width) {
 
 /** Largest font size at which the text fits the box; at the floor size, extra lines are cut. */
 function fit(ctx, text, { width, height, max, min, weight = 700, leading = 1.18 }) {
+  const whole = /^[\d.,]+ (kg|lb)$/.test(text);
   for (let size = max; ; size -= 2) {
     ctx.font = font(size, weight);
     const lines = wrap(ctx, text, width);
     const step = size * leading;
-    if (lines.length * step <= height) return { size, step, lines };
+    if (lines.length * step <= height && (!whole || lines.length === 1 || size <= 40)) return { size, step, lines };
     if (size <= min) return { size, step, lines: clamp(ctx, lines, Math.max(1, Math.floor(height / step)), width) };
   }
 }
@@ -149,7 +150,7 @@ function star(ctx, image, top, height) {
 /**
  * The pinned roast.
  * @param {HTMLCanvasElement} canvas
- * @param {{ text:string, metric:{label:string,value:string}|null, image:HTMLImageElement, avatar?:HTMLImageElement,
+ * @param {{ text:string, image:HTMLImageElement, avatar?:HTMLImageElement,
  *   you?:string, gorilla?:string, demo:boolean, demoStamp:string, tagline:string, windowNote:string, disclaimer:string }} card
  */
 export function drawPoster(canvas, card) {
@@ -164,13 +165,6 @@ export function drawPoster(canvas, card) {
   headline.lines.forEach((text, i) => ctx.fillText(text, LEFT, 230 + i * headline.step));
   let y = 230 + headline.lines.length * headline.step + 24;
 
-  if (card.metric) {
-    const metric = fit(ctx, `${card.metric.value} · ${card.metric.label}`, { width: INNER, height: 50, max: 40, min: 26, weight: 600 });
-    ctx.font = font(metric.size, 600);
-    ctx.fillStyle = PRIMARY_FILL;
-    ctx.fillText(metric.lines[0], LEFT, y);
-    y += 74;
-  }
   star(ctx, card.image, y, H - 200 - y);
 }
 
@@ -217,16 +211,19 @@ export function drawStolenPost(canvas, card) {
 
   for (const [i, text] of exerciseLines(post, strings).entries()) {
     // His own drawings, never Hevy's pictures: a cross-origin image would block the PNG export.
-    box(ctx, LEFT, y, 56, 56, 28, CHIP);
-    if (card.arts?.[i]) circle(ctx, card.arts[i], LEFT, y, 56);
+    box(ctx, LEFT, y, 92, 92, 46, CHIP);
+    if (card.arts?.[i]) {
+      circle(ctx, card.arts[i], LEFT, y, 92);
+      circle(ctx, card.avatar, LEFT + 60, y + 58, 40);
+    }
     else {
       ctx.fillStyle = MUTED;
-      ctx.fillRect(LEFT + 14, y + 26, 28, 4);
-      ctx.fillRect(LEFT + 12, y + 18, 6, 20);
-      ctx.fillRect(LEFT + 38, y + 18, 6, 20);
+      ctx.fillRect(LEFT + 26, y + 44, 40, 5);
+      ctx.fillRect(LEFT + 22, y + 32, 9, 29);
+      ctx.fillRect(LEFT + 61, y + 32, 9, 29);
     }
-    line(ctx, text, LEFT + 76, y + 11, INNER - 76, 34);
-    y += 72;
+    line(ctx, text, LEFT + 122, y + 27, INNER - 122, 36);
+    y += 108;
   }
   const more = moreLine(post, strings);
   if (more) {
@@ -238,7 +235,7 @@ export function drawStolenPost(canvas, card) {
   ctx.fillStyle = LINE;
   ctx.fillRect(LEFT, y, INNER, 2);
   y += 28;
-  const said = fit(ctx, withUnits(post.comment?.[lang], lang, card.unit), { width: INNER - 138, height: tall ? 320 : 230, max: 48, min: 28, weight: 500 });
+  const said = fit(ctx, withUnits(post.comment?.[lang], lang, card.unit), { width: INNER - 138, height: tall ? 420 : Math.max(120, H - 200 - y - 100), max: tall ? 60 : 56, min: 28, weight: 500 });
   const bubble = 74 + said.lines.length * said.step;
   circle(ctx, card.avatar, LEFT, y, 72);
   box(ctx, LEFT + 90, y, INNER - 90, bubble, 24, CHIP);
@@ -251,12 +248,17 @@ export function drawStolenPost(canvas, card) {
   if (tall) star(ctx, card.image, y, H - 200 - y);
 }
 
+/** Size and height of one bubble of the argument. */
+function bubbleBox(ctx, text, max) {
+  const said = fit(ctx, text, { width: INNER - 146, height: max * 6, max, min: 26, weight: 500 });
+  return { said, tall: 76 + said.lines.length * said.step };
+}
+
 /** A chat bubble in his colours or in yours. Returns where the next one starts. */
-function chat(ctx, card, y, name, text, mine, height) {
+function chat(ctx, card, y, name, text, mine, max) {
   const width = INNER - 90;
   const x = mine ? LEFT : LEFT + 90;
-  const said = fit(ctx, text, { width: width - 56, height, max: 46, min: 26, weight: 500 });
-  const tall = 76 + said.lines.length * said.step;
+  const { said, tall } = bubbleBox(ctx, text, max);
   if (!mine) circle(ctx, card.avatar, LEFT, y, 72);
   box(ctx, x, y, width, tall, 26, mine ? '#e3f1ff' : CHIP);
   line(ctx, name, x + 28, y + 18, width - 56, 30, 700, mine ? PRIMARY_FILL : TEXT);
@@ -279,16 +281,30 @@ export function drawArgument(canvas, card) {
   const tall = H > 1350;
   const { post, strings, lang, unit, reply } = card;
   frame(ctx, H, card, formatWhen(post.startTime, lang));
-  const title = fit(ctx, post.title || strings.untitled, { width: INNER, height: 120, max: 56, min: 38 });
+  // At 4:5 he stands beside the title, large; a story has room for him underneath.
+  const side = tall ? 0 : 270;
+  if (!tall && card.image) {
+    const ratio = card.image.naturalWidth / card.image.naturalHeight || 1;
+    const h = Math.min(300, side / ratio);
+    ctx.drawImage(card.image, W - LEFT - h * ratio, 180 + 300 - h, h * ratio, h);
+  }
+  const title = fit(ctx, post.title || strings.untitled, { width: INNER - side, height: 200, max: tall ? 64 : 60, min: 38 });
   ctx.font = font(title.size, 700);
   ctx.fillStyle = TEXT;
   title.lines.forEach((text, i) => ctx.fillText(text, LEFT, 232 + i * title.step));
-  let y = 232 + title.lines.length * title.step + 36;
-  const room = tall ? 300 : 170;
-  y = chat(ctx, card, y, card.gorilla, withUnits(post.comment?.[lang], lang, unit), false, room);
-  y = chat(ctx, card, y, strings.youName, withUnits(reply.you?.[lang], lang, unit), true, tall ? 160 : 100);
-  y = chat(ctx, card, y, card.gorilla, withUnits(reply.him?.[lang], lang, unit), false, room);
-  star(ctx, card.image, y, H - 200 - y);
+  const start = tall ? 232 + title.lines.length * title.step + 36 : 500;
+  const bubbles = [
+    [card.gorilla, withUnits(post.comment?.[lang], lang, unit), false],
+    [strings.youName, withUnits(reply.you?.[lang], lang, unit), true],
+    [card.gorilla, withUnits(reply.him?.[lang], lang, unit), false],
+  ];
+  // The largest words that still leave the card whole.
+  const bottom = tall ? H - 640 : H - 200;
+  let size = 60;
+  while (size > 28 && start + bubbles.reduce((sum, [, text]) => sum + bubbleBox(ctx, text, size).tall + 24, 0) > bottom) size -= 2;
+  let y = start;
+  for (const [name, text, mine] of bubbles) y = chat(ctx, card, y, name, text, mine, size);
+  if (tall) star(ctx, card.image, y, H - 200 - y);
 }
 
 /**
@@ -301,8 +317,9 @@ export function drawCustody(canvas, card) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas unavailable');
   const H = canvas.height || 1350;
+  const tall = H > 1350;
   frame(ctx, H, card, card.window);
-  const heading = fit(ctx, card.heading, { width: INNER, height: 190, max: 84, min: 48, weight: 900, leading: 1.05 });
+  const heading = fit(ctx, card.heading, { width: INNER, height: tall ? 260 : 190, max: tall ? 110 : 84, min: 48, weight: 900, leading: 1.05 });
   ctx.font = font(heading.size, 900);
   ctx.fillStyle = TEXT;
   heading.lines.forEach((text, i) => ctx.fillText(text, LEFT, 236 + i * heading.step));
@@ -310,7 +327,7 @@ export function drawCustody(canvas, card) {
   ctx.fillRect(LEFT, y, INNER, 4);
   y += 36;
   for (const clause of card.clauses) {
-    const body = fit(ctx, clause, { width: INNER, height: 190, max: 44, min: 28, weight: 500 });
+    const body = fit(ctx, clause, { width: INNER, height: tall ? 300 : 190, max: tall ? 60 : 44, min: 28, weight: 500 });
     ctx.font = font(body.size, 500);
     ctx.fillStyle = TEXT;
     body.lines.forEach((text, i) => ctx.fillText(text, LEFT, y + i * body.step));
@@ -340,6 +357,8 @@ export function drawCustody(canvas, card) {
   ctx.fillText(card.stamp, 20, 14);
   ctx.restore();
   // He celebrates beside the stamp, as large as the rest of the card allows.
+  // In a story he takes the whole space under the stamp.
+  if (tall) return star(ctx, card.image, y + 130, H - 200 - y - 150);
   const room = Math.min(460, H - 200 - y);
   if (card.image && room > 120) {
     const ratio = card.image.naturalWidth / card.image.naturalHeight || 1;
@@ -379,8 +398,8 @@ export function drawReportCard(canvas, card) {
     return y + fitted.lines.length * fitted.step;
   };
   ctx.fillStyle = ink;
-  let y = block(card.label, 280, { width: INNER, height: 150, max: 58, min: 36, weight: 600 }) + 20;
-  y = block(card.big, y, { width: INNER, height: 420, max: 250, min: 72, weight: 900, leading: 1.02 }) + 36;
+  let y = block(card.big, 300, { width: INNER, height: 420, max: 250, min: 72, weight: 900, leading: 1.02 }) + 20;
+  y = block(card.label, y, { width: INNER, height: 150, max: 58, min: 36, weight: 600 }) + 36;
 
   const said = fit(ctx, card.line, { width: INNER - 80, height: 260, max: 48, min: 30, weight: 600 });
   const bubble = 56 + said.lines.length * said.step;

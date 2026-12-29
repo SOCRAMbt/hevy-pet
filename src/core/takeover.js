@@ -104,8 +104,9 @@ function annotate(weeks, allTimed) {
       note = once('origin', both('First bar with a post. My humble origin story. I had nothing but your workouts.',
         'Primera barra con posteos. Mis humildes comienzos. No tenía nada, solo tus entrenos.'));
     } else if (weeks[i - 1]?.workouts && weeks[i - 1].sets === w.sets && w.sets) {
-      note = once('copy', both(`${w.sets} sets, same as the week before. I copy my own homework.`,
-        `${w.sets} series, igual que la semana anterior. Me copio de mi propia tarea.`));
+      const one = w.sets === 1;
+      note = once('copy', both(`${w.sets} ${one ? 'set' : 'sets'}, same as the week before. I copy my own homework.`,
+        `${w.sets} ${one ? 'serie' : 'series'}, igual que la semana anterior. Me copio de mi propia tarea.`));
     }
     return { ...w, note };
   });
@@ -155,11 +156,12 @@ function heist(list, n) {
   const minutes = total(list, 'dur');
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
+  const time = h ? `${h} h ${m} min` : `${m} min`;
   const line = list.every((w) => w.dur !== null)
-    ? both(`${h} h ${m} min of training, and I was sitting down for every second of it.`,
-      `${h} h ${m} min de entrenamiento, y yo estuve sentado cada segundo.`)
+    ? both(`${time} of training, and I was sitting down for every second of it.`,
+      `${time} de entreno, y yo estuve sentado cada segundo.`)
     : both('You did the work. I did the paperwork.', 'Vos hiciste el esfuerzo. Yo hice los trámites.');
-  return card('heist', 'smug', both(String(n)), both('workouts now under my name', 'entrenamientos ahora a mi nombre'), line);
+  return card('heist', 'smug', both(String(n)), both('workouts now under my name', 'entrenos ahora a mi nombre'), line);
 }
 
 function haul(metrics) {
@@ -168,7 +170,9 @@ function haul(metrics) {
       both('My part was holding the phone. Have you SEEN how heavy phones are getting?',
         'Mi parte fue sostener el teléfono. ¿VISTE lo pesados que vienen los teléfonos?'));
   }
-  return card('sets', 'proud', fmtNumber(metrics.sets), both('sets, all filed under my name', 'series, todas archivadas a mi nombre'),
+  const label = metrics.sets === 1 ? both('set, filed under my name', 'serie, archivada a mi nombre')
+    : both('sets, all filed under my name', 'series, todas archivadas a mi nombre');
+  return card('sets', 'proud', fmtNumber(metrics.sets), label,
     both('I counted them on my fingers. Then my toes. Then I just read your log.',
       'Las conté con los dedos de las manos. Después con los de los pies. Después leí tu registro.'));
 }
@@ -178,8 +182,8 @@ function obsession(metrics) {
   const n = metrics.workouts;
   if (sessions >= 2) {
     const label = sessions === n
-      ? both(`in all ${n} workouts. All. Of. Them.`, `en los ${n} entrenamientos. En. Todos.`)
-      : both(`showed up in ${sessions} of ${n} workouts`, `apareció en ${sessions} de ${n} entrenamientos`);
+      ? both(`in all ${n} workouts. All. Of. Them.`, `en los ${n} entrenos. En. Todos.`)
+      : both(`showed up in ${sessions} of ${n} workouts`, `apareció en ${sessions} de ${n} entrenos`);
     return card('obsession', 'shocked', both(safe(title)), label,
       both('It\'s my signature move now. You just hold the pen.', 'Ya es mi firma. Vos solo me sostenés la lapicera.'));
   }
@@ -191,7 +195,7 @@ function schedule(list) {
   const counts = WEEKDAYS.map((name, day) => ({ name, n: list.filter((w) => (w.day + 4) % 7 === day).length }));
   const top = strictTop(counts, 'n');
   if (top && top.n >= 2) {
-    return card('weekday', 'proud', top.name, both(`${top.n} of ${list.length} workouts`, `${top.n} de ${list.length} entrenamientos`),
+    return card('weekday', 'proud', top.name, both(`${top.n} of ${list.length} workouts`, `${top.n} de ${list.length} entrenos`),
       both('My official day. Block your calendar. I wrote it on a banana.',
         'Mi día oficial. Anotalo en la agenda. Yo ya lo anoté en una banana.'));
   }
@@ -204,9 +208,9 @@ function schedule(list) {
 function brand(list, metrics) {
   const n = list.filter((w) => DEFAULT_TITLE.test(w.rawTitle)).length;
   if (n >= 2) {
-    return card('title', 'celebrating', both(String(n)), both('workouts still wearing the automatic title', 'entrenamientos con el título automático'),
-      both('Artists call that "Untitled". I call it a collection and I\'m asking millions.',
-        'Los artistas le dicen "Sin título". Yo le digo colección y pido millones.'));
+    return card('title', 'celebrating', both(String(n)), both('workouts still wearing the automatic title', 'entrenos con el título automático'),
+      both('Artists call that “Untitled”. I call it a collection and I\'m asking millions.',
+        'Los artistas le dicen “Sin título”. Yo le digo colección y pido millones.'));
   }
   const titles = new Map();
   for (const w of list) {
@@ -216,7 +220,7 @@ function brand(list, metrics) {
   }
   const top = [...titles.values()].sort((a, b) => b.n - a.n)[0];
   if (top?.n >= 2) {
-    return card('title', 'smug', both(`"${safe(top.title)}"`), both(`${top.n} posts with this exact title`, `${top.n} posteos con este mismo título`),
+    return card('title', 'smug', both(`“${safe(top.title)}”`), both(`${top.n} posts with this exact title`, `${top.n} posteos con este mismo título`),
       both('Critics call it repetitive. Critics have been blocked.', 'Los críticos dicen que es repetitivo. Críticos bloqueados.'));
   }
   if (metrics.longestWeekStreak >= 2) {
@@ -244,8 +248,8 @@ export function buildAllTimeLine({ coverage }) {
   const n = coverage.totalOnAccount;
   if (n === null || !(n >= 100)) return null;
   const f = fmtNumber(n);
-  return both(`${f.en} workouts on this account. I watched one. I'm claiming all ${f.en}.`,
-    `${f.es} entrenos en esta cuenta. Vi uno. Me adjudico los ${f.es}.`);
+  return both(`${f.en} workouts on this account. I watched exactly one. I'm claiming all ${f.en}.`,
+    `${f.es} entrenos en esta cuenta. Miré uno solo. Me adjudico los ${f.es}.`);
 }
 
 /**

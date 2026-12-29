@@ -60,8 +60,8 @@ export const COMMENTS = [
   ...group('wrongClock', 9, (f) => f.wrongClock, [
     ['confused', (f) => `Called it "${f.title}". It was ${f.clock}. I don't own a clock. I own this account now.`,
       (f) => `Le puse "${f.title}". Eran las ${f.clock}. No tengo reloj. Tengo esta cuenta.`],
-    ['smug', (f) => `"${f.title}", ${f.clock}. I haven't set the clock since I stole it.`,
-      (f) => `"${f.title}", ${f.clock}. No pongo en hora el reloj desde que me lo robé.`],
+    ['smug', (f) => `"${f.title}", ${f.clock}. I haven't set the clock since I stole this account.`,
+      (f) => `"${f.title}", ${f.clock}. No pongo en hora el reloj desde que me robé esta cuenta.`],
   ]),
   ...group('defaultTitle', 4, (f) => f.defaultTitle, [
     ['confused', (f) => `Titled it "${f.title}". My caption team (me) took the day off.`,
@@ -86,20 +86,20 @@ export const COMMENTS = [
   ...group('up', 8, (f) => f.compare !== null && f.compare.delta > 0, [
     ['celebrating', (f) => `${f.compare.title}: +${w(f.compare.delta)} of volume vs last time. I'd like to thank me.`,
       (f) => `${f.compare.title}: +${w(f.compare.delta)} de volumen contra la última vez. Quiero agradecerme.`],
-    ['flex', (f) => `Up ${w(f.compare.delta)} on ${f.compare.title}. I've been practising my acceptance speech. It's about me.`,
-      (f) => `Subí ${w(f.compare.delta)} en ${f.compare.title}. Estuve ensayando el discurso. Habla de mí.`],
+    ['flex', (f) => `Up ${w(f.compare.delta)} of volume on ${f.compare.title}. I've been practising my acceptance speech. It's about me.`,
+      (f) => `Subí ${w(f.compare.delta)} de volumen en ${f.compare.title}. Estuve ensayando el discurso. Habla de mí.`],
   ]),
   ...group('down', 7, (f) => f.compare !== null && f.compare.delta < 0, [
     ['smug', (f) => `${f.compare.title} volume down ${w(-f.compare.delta)} from last time. Deliberate. Mysterious. Art.`,
       (f) => `${f.compare.title}: ${w(-f.compare.delta)} menos de volumen que la última vez. A propósito. Misterio. Arte.`],
-    ['confused', (f) => `${w(-f.compare.delta)} less ${f.compare.title} than last time. I was busy checking my likes.`,
-      (f) => `${w(-f.compare.delta)} menos de ${f.compare.title} que la otra vez. Estaba ocupado mirando mis likes.`],
+    ['confused', (f) => `${w(-f.compare.delta)} less volume on ${f.compare.title} than last time. I was busy checking my likes.`,
+      (f) => `${w(-f.compare.delta)} menos de volumen en ${f.compare.title} que la otra vez. Estaba ocupado mirando mis likes.`],
   ]),
   ...group('identical', 8, (f) => f.compare !== null && f.compare.delta === 0, [
     ['smug', (f) => `${f.compare.title}: ${w(f.compare.today)} of volume. Last time: ${w(f.compare.today)}. I call it brand consistency.`,
       (f) => `${f.compare.title}: ${w(f.compare.today)} de volumen. La vez pasada: ${w(f.compare.today)}. Coherencia de marca.`],
-    ['confused', (f) => `Same ${f.compare.title} volume as last time, to the kilo. Either discipline or I reposted.`,
-      (f) => `El mismo volumen de ${f.compare.title} que la otra vez, al kilo. O es disciplina o reposteé.`],
+    ['confused', (f) => `Exactly the same ${f.compare.title} volume as last time. Either discipline or I reposted.`,
+      (f) => `Exactamente el mismo volumen de ${f.compare.title} que la otra vez. O es disciplina o reposteé.`],
     ['shocked', (f) => `${f.compare.title}: identical volume to last time. The simulation is reusing my content.`,
       (f) => `${f.compare.title}: volumen calcado al de la vez pasada. La simulación me está reciclando el contenido.`],
   ]),
@@ -154,8 +154,8 @@ export const COMMENTS = [
     ['shocked', 'Went to failure. It was not there. I left it a note.', 'Fui al fallo. No estaba. Le dejé una notita.'],
   ]),
   ...group('drop', 5, (f) => f.dropSets >= 1, [
-    ['confused', 'A drop set? I searched the whole floor. Nothing. Someone is lying.',
-      '¿Un drop set? Revisé todo el piso. Nada. Acá alguien miente.'],
+    ['confused', 'A drop set? I checked the floor. Nothing got dropped. Somebody is lying.',
+      '¿Un drop set? Revisé el piso y no se cayó nada. Acá alguien miente.'],
     ['smug', (f) => `${f.dropSets === 1 ? 'A drop set' : 'Drop sets'} in there. In the trade we call that a plot twist. My trade is posting.`,
       (f) => `${f.dropSets === 1 ? 'Hay un drop set' : 'Hay drop sets'}. En el rubro le decimos giro en la trama. Mi rubro es postear.`],
   ]),

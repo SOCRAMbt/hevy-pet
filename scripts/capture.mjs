@@ -33,7 +33,6 @@ const post = shots.getByTestId('post').first();
 await post.getByTestId('reply').first().click();
 await post.evaluate((node) => node.scrollIntoView({ block: 'start' }));
 await shots.waitForTimeout(1200);
-await shots.screenshot({ path: 'docs/screenshots/2-roast-evidence.png' });
 await shots.screenshot({ path: `${SHOTS}/feed-desktop.png` });
 await post.getByTestId('post-share').click();
 await shots.locator('[data-testid="share-download"]:enabled').waitFor();
@@ -43,6 +42,7 @@ await shots.locator('#share-close').click();
 if (await shots.getByTestId('report-open').count()) {
   await shots.getByTestId('report-open').click();
   await saveDownload(shots, 'report-save', `${SHOTS}/report.png`);
+  await shots.screenshot({ path: 'docs/screenshots/2-gorilla-report.png' });
   await shots.getByTestId('report-close').click();
 }
 await shots.getByTestId('nav-profile').click();
@@ -119,6 +119,11 @@ if (await page.getByTestId('reply').count()) {
 await page.getByTestId('share-open').click();
 await page.waitForTimeout(3000);
 await context.close();
+
+// The trailer, as an mp4. Record it with the Connect button on screen (the server needs OAuth client settings).
+const [trailer] = await readdir('test-results/video');
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.3', '-i', `test-results/video/${trailer}`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+  '-movflags', '+faststart', 'docs/trailer/hevy-pet-trailer.mp4']);
 
 // Mobile and dark previews, kept out of the repository screenshots.
 const out = process.env.CAPTURE_EXTRA;

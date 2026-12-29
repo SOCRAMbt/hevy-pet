@@ -1,11 +1,13 @@
 import { STRINGS } from './i18n.js';
+import { UI_STRINGS } from './strings-ui.js';
+import { closeOnBackdrop, goTo, resetHistory, watchHistory } from './history.js';
 import { drawArgument, drawCustody, drawPoster, drawStolenPost } from './share.js';
 import { loadImage, downloadFile } from './media.js';
 import { openReport, clearReport, cardText } from './report.js';
 import { renderProfile } from './profile.js';
 import { playTakeover } from './takeover.js';
 import { renderFeed, fillWho } from './feed.js';
-import { MOOD_FILE, artSrc, errorKey, isSmallAccount, metricIn, plainWeights, posterWindow, seenForReload, withUnits } from './logic.js';
+import { MOOD_FILE, artSrc, errorKey, isSmallAccount, plainWeights, posterWindow, seenForReload, withUnits } from './logic.js';
 
 /** @returns {any} */
 const $ = (selector) => document.querySelector(selector);
@@ -57,7 +59,7 @@ const state = {
   said: new Map(),
 };
 if (state.lang !== 'es') state.lang = 'en';
-const t = () => STRINGS[state.lang];
+const t = () => ({ ...STRINGS[state.lang], ...UI_STRINGS[state.lang] });
 
 // ---------------------------------------------------------------- API
 
@@ -137,6 +139,8 @@ function renderChrome() {
   $('#disconnect').hidden = !connected;
   $('[data-testid="demo-badge"]').hidden = !(connected && state.status.mode === 'demo');
   $('#connect').hidden = !state.status?.oauthConfigured;
+  // Without Connect Hevy the demo is the only way in, so it looks like it.
+  $('#demo').classList.toggle('btn-primary', state.status?.oauthConfigured === false);
   $('#oauth-missing').hidden = state.status?.oauthConfigured !== false;
   $('#key-connect').hidden = !state.status?.keyModeAvailable;
   const note = $('#landing-note');
@@ -340,7 +344,6 @@ function setView(view) {
     if (link.getAttribute('data-view') === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function renderUnit() {
@@ -357,6 +360,7 @@ function showReport() {
 
 function renderIdentity() {
   for (const id of ['#pinned-who', '#profile-who']) fillWho($(id), state.data.you, t());
+  $('#count-label').textContent = t().countLabel.replace('{days}', String(windowDays()));
   $('#count-workouts').textContent = new Intl.NumberFormat(locale()).format(state.data.metrics.workouts ?? 0);
 }
 
@@ -471,7 +475,7 @@ function clearPersonal() {
   $('#custody-dialog').close();
   $('#custody-offer').hidden = true;
   for (const id of ['#custody-title', '#custody-clauses', '#custody-window', '#custody-after']) $(id).replaceChildren();
-  setView('feed');
+  resetHistory();
   $('#takeover').close();
   $('#report-dialog').close();
   for (const id of ['#profile-page', '#report-teaser']) $(id).replaceChildren();
@@ -527,8 +531,16 @@ async function backToStart() {
     showError(error.code);
     return;
   }
+  forgetNewest();
   clearPersonal();
   show('landing');
+}
+
+/** The newest workout's id and time, remembered for real and demo accounts alike. */
+function forgetNewest() {
+  try {
+    for (const key of ['hevypet.last', 'hevypet.last.demo']) localStorage.removeItem(key);
+  } catch { /* storage blocked: there is nothing to remove */ }
 }
 
 async function disconnect() {
@@ -539,7 +551,7 @@ async function disconnect() {
     await post('/api/disconnect');
     dropInflight();
     clearPersonal();
-    try { localStorage.removeItem('hevypet.last'); } catch { /* storage blocked: there is nothing to remove */ }
+    forgetNewest();
     state.notice = true;
     await refreshStatus();
     $('#disconnect-dialog').close();
@@ -590,7 +602,6 @@ function sharePinned() {
     drawPoster(canvas, {
       ...cardChrome(),
       text: units(roast.text, roast),
-      metric: metricIn(roast.metric, state.lang, state.unit),
       image,
       avatar,
       windowNote: posterWindow(t(), state.data.metrics),
@@ -698,7 +709,7 @@ $('#takeover-replay').addEventListener('click', takeover);
 for (const link of document.querySelectorAll('.nav a[data-view]')) {
   link.addEventListener('click', (event) => {
     event.preventDefault();
-    setView(link.getAttribute('data-view'));
+    goTo(link.getAttribute('data-view'));
   });
 }
 $('#custody-open').addEventListener('click', openCustody);
@@ -735,6 +746,8 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) start();
 });
 
+watchHistory(setView, () => Boolean(state.data));
+for (const id of ['#share-dialog', '#report-dialog']) closeOnBackdrop($(id));
 setView('feed');
 applyLanguage();
 start();

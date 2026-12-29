@@ -9,4 +9,5 @@
 - Tokens and workouts live in memory only, so there is nothing at rest to encrypt.
 
 Known limits: single instance; no revocation at Hevy; rate limit needs TRUST_PROXY behind a proxy.
-Report a suspected credential exposure by rotating the Hevy client secret and notifying Hevy (terms §10).
+Report a suspected credential exposure by rotating the Hevy client secret and notifying Hevy without undue delay (Developer Terms §10) at pavel@hevyapp.com
+(address from §15): known facts, scope, containment and a contact.

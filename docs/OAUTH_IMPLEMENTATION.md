@@ -10,4 +10,5 @@ Code: `src/server/oauth.js`, `sessions.js`, `hevy.js`. Facts and sources: API_VE
 6. Disconnect drops tokens and cache and aborts in-flight work. Hevy documents no revocation endpoint.
 
 No scope parameter and no PKCE appear in Hevy's documentation; scopes are set on the app.
-Tested only against `test/mock-hevy.js`, never against Hevy.
+Automated tests run against `test/mock-hevy.js`. Consent, denial, code exchange and reads were also run by hand against
+one real account (2026-12-28). Refresh rotation has not been exercised against the real service.

@@ -33,7 +33,7 @@ const LB = 2.2046226218;
 /** A weight stored in kg, printed in the chosen unit. Pounds are rounded to one decimal. */
 export function formatWeight(kg, lang, unit = 'kg', decimals = 1) {
   const value = unit === 'lb' ? kg * LB : kg;
-  return `${new Intl.NumberFormat(locale(lang), { maximumFractionDigits: decimals }).format(value)} ${unit === 'lb' ? 'lb' : 'kg'}`;
+  return `${new Intl.NumberFormat(locale(lang), { maximumFractionDigits: Math.abs(value) >= 1000 ? 0 : decimals }).format(value)} ${unit === 'lb' ? 'lb' : 'kg'}`;
 }
 
 /** Replaces the server's {kg:123} tokens. A unit written right after a token is not repeated. */

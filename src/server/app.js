@@ -231,6 +231,10 @@ export function createApp(input = {}) {
       // The raw path is used so encoded traversal is judged before any normalisation.
       const found = await resolveStatic(config.publicDir, req.url.split('?')[0]);
       if (found) return sendFile(req, res, found);
+      // A person who mistyped an address gets a page; programs keep the JSON.
+      const missing = !pathname.startsWith('/api/') && req.headers.accept?.includes('text/html')
+        && await resolveStatic(config.publicDir, '/404.html');
+      if (missing) return sendFile(req, res, missing, 404);
     }
     sendJson(res, 404, { error: 'not_found' });
   }

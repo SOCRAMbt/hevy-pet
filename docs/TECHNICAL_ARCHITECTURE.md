@@ -4,6 +4,8 @@ Node 22, ESM, no runtime dependencies, vanilla HTML/CSS/JS.
     browser (public/) -> src/server -> Hevy API (GET only)
                               |-> src/core/analyze.js  raw workouts -> metrics
                               |-> src/core/humor.js    metrics -> roasts (jokes.js)
+                              |-> src/core/feed.js     workouts -> his posts (feed-lines.js)
+                              |-> src/core/takeover.js metrics -> report, weeks, muscles, custody
 
 - `src/server`: routing, sessions, OAuth, Hevy client, static files, security.
 - `src/core`: pure functions plus synthetic demo data; raw API data stays separate from metrics.

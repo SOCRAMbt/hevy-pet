@@ -47,8 +47,8 @@ export async function resolveStatic(root, rawPath) {
   }
 }
 
-export function sendFile(req, res, found) {
-  res.writeHead(200, { 'Content-Type': found.type, 'Content-Length': found.size, 'Cache-Control': 'no-cache' });
+export function sendFile(req, res, found, status = 200) {
+  res.writeHead(status, { 'Content-Type': found.type, 'Content-Length': found.size, 'Cache-Control': 'no-cache' });
   if (req.method === 'HEAD') return res.end();
   createReadStream(found.file).on('error', () => res.destroy()).pipe(res);
 }

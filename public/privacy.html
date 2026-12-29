@@ -14,7 +14,7 @@
   </header>
   <main class="article card">
     <h1>Privacy</h1>
-    <p>The short version: he reads your training log to repost it as his own, keeps it in memory for as long as needed, and forgets it when you disconnect.</p>
+    <p>The short version: he reads your training log to repost it as his own, keeps it in server memory for a limited time, and forgets it when you disconnect.</p>
 
     <h2>What is read</h2>
     <p>Your Hevy workouts and your exercise list, plus your workout count. When you connect with Hevy, the sign-in response also carries your username. Access is used for reading only; nothing in your Hevy account is changed.</p>
@@ -23,7 +23,7 @@
     <p>To compute the numbers behind the jokes, such as how many workouts, which exercise repeats and how long sessions last, and to build the feed.</p>
 
     <h2>What is shown back to you</h2>
-    <p>Your Hevy username, workout titles, exercise names, dates, durations, volume, sets and best weights are shown to you in your own browser. Exercise pictures are loaded by your browser straight from Hevy’s image storage (pump-app.s3.eu-west-2.amazonaws.com), with no referrer; that storage sees your IP address and which picture was asked for. Workout descriptions, routine and media are only checked for presence: nothing you wrote in them is shown.</p>
+    <p>Your Hevy username, workout titles, exercise names, dates, durations, volume, sets and best weights are shown to you in your own browser. Exercise pictures are loaded by your browser straight from Hevy’s image storage (pump-app.s3.eu-west-2.amazonaws.com), with no referrer; that storage sees your IP address and which picture was asked for. Workout descriptions, routine and media are only checked for presence: nothing you wrote in them is shown. Nothing is published or uploaded to Hevy. Likes and replies in the feed stay on the page and are lost when you reload.</p>
 
     <h2>Where it is kept</h2>
     <p>Access tokens and workout data are kept only in the server’s memory, not on disk. A server restart erases them. Your browser holds a session cookie, your language and kg/lb choices, the ids of jokes you have already seen, whether the takeover intro has played, and the id and start time of your newest workout, to tell you what is new next time (“Disconnect” erases that one). Share images are drawn in your browser. They can contain your username, the workout title, exercise names, date, duration, volume, sets, weights, your replies and totals for the period, and leave your browser only if you download or share them.</p>
@@ -53,7 +53,7 @@
 
     <section lang="es">
       <h2>Privacidad (en español)</h2>
-      <p>Resumen: lee tu registro de entrenos para publicarlo como propio, lo guarda en memoria lo necesario y lo olvida cuando te desconectás.</p>
+      <p>Resumen: lee tu registro de entrenos para publicarlo como propio, lo guarda en la memoria del servidor por un tiempo limitado y lo olvida cuando te desconectás.</p>
       <h2>Qué se lee</h2>
       <p>Tus entrenos de Hevy y tu lista de ejercicios, más la cantidad total de entrenos. Al conectar con Hevy, la respuesta de inicio de sesión incluye además tu nombre de usuario. El acceso se usa solo para leer; no se cambia nada en tu cuenta.</p>
       <h2>Para qué</h2>

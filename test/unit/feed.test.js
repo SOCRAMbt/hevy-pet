@@ -173,9 +173,9 @@ test('copy makes no claim its condition cannot prove', () => {
     'any-7': ["I've reread this post four times. Cried at two.", 'Releí este posteo cuatro veces. En dos lloré.'],
     'any-3': ['Filmed the whole thing with the lens cap on. Raw, honest cinema.', 'Filmé todo con la tapa puesta. Cine crudo y honesto.'],
     'sameDay-1': ["Another workout, same day. I'm calling the earlier one the pilot.", 'Otro entreno el mismo día. Al anterior ya le digo el piloto.'],
-    'wrongClock-2': ['"T", 23:05. I haven\'t set the clock since I stole it.', '"T", 23:05. No pongo en hora el reloj desde que me lo robé.'],
+    'wrongClock-2': ['"T", 23:05. I haven\'t set the clock since I stole this account.', '"T", 23:05. No pongo en hora el reloj desde que me robé esta cuenta.'],
     'volume-5': ['{kg:1234}?? I only agreed to hold the phone.', '¿¿{kg:1234}?? Yo solo quedé en sostener el teléfono.'],
-    'drop-1': ['A drop set? I searched the whole floor. Nothing. Someone is lying.', '¿Un drop set? Revisé todo el piso. Nada. Acá alguien miente.'],
+    'drop-1': ['A drop set? I checked the floor. Nothing got dropped. Somebody is lying.', '¿Un drop set? Revisé el piso y no se cayó nada. Acá alguien miente.'],
     'described-1': ["This one has a description. Haven't read it. Very proud of what I wrote.",
       'Este tiene descripción. No la leí. Estoy muy orgulloso de lo que escribí.'],
   };

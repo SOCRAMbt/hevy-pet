@@ -1,4 +1,7 @@
-# Internal contract (binding for all agents)
+# Internal contract (first build, historical)
+
+Kept as a record of the first build. File ownership, UI test ids and the API shape have grown since (feed, report, weeks,
+muscles, custody); the code and tests are the current reference.
 
 Node >=22, ESM, plain JavaScript with JSDoc, ZERO runtime dependencies. Do not edit package.json,
 tsconfig.json, eslint.config.js or files owned by another agent.

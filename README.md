@@ -35,7 +35,8 @@ It is not a coach and not a tracker. It is the reason you send a screenshot to y
 | **Your workouts as his posts**, with exercise pictures from Hevy, his head photobombing them, and gorilla art when there is no picture. | Trained. Posed. |
 | **Records.** A trophy appears only when your best weight for an exercise can be worked out from complete history in the period. | Broke all of them personally. |
 | **Arguments.** Answer him with one tap. He has a comeback. | Won. |
-| **Post it on your real Hevy.** Copies his comment and opens hevy.com, so you can paste it on your workout yourself. Not offered in the demo. | Went official. |
+| **Copy and open Hevy.** Copies his comment and opens hevy.com, so you can paste it on your workout yourself. Not offered in the demo. | Went official. |
+| **The custody agreement.** Reply five times and he offers you papers to sign and export. | Lawyered up. |
 | **Gorilla Report.** Five story cards about your last 90 days, each exportable at 9:16. It needs enough workouts to be made. | Released his yearbook. Quarterly. |
 | **His profile.** Weekly duration, volume or sets, with his notes on the weeks, plus a muscle split. | Self-portrait. |
 | **kg or lb**, on screen and in exported images. | Heavy either way. |
@@ -93,7 +94,7 @@ Without credentials, the app offers a clearly labelled demo with synthetic data.
 
 ### Connect real Hevy data
 
-Copy `.env.example` to `.env` and fill in one of these. Both need Hevy Pro to create.
+Copy `.env.example` to `.env` and fill in one of these. An API key needs Hevy Pro. An OAuth app normally does too (Developer Terms §4), but the Hevy Labs rules waive that while the competition runs.
 
 - **OAuth, for other people:** create an app at https://developers.hevy.com with the scopes `read-workout` and
   `read-exercise` and the redirect URI `http://localhost:3000/oauth/callback`. Set `HEVY_CLIENT_ID` and

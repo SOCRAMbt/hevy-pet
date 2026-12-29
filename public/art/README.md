@@ -6,6 +6,6 @@ transparent background. Original mascot art only; nothing copied from Hevy.
 | Files | Origin |
 |---|---|
 | bench, incline, fly, curl, triceps, shoulder, lateral, row, pulldown | Canva AI image generation (media `MAHfHrEi15k`), one 3x3 sheet referencing `public/mascot/flex.webp`, cropped with Pillow |
-| squat, deadlift, calf, core, cardio, generic, legpress, legcurl | Composed locally with Pillow from existing `public/mascot` poses plus simple drawn equipment. Canva refused further generation requests, so these are not newly generated art |
+| squat, deadlift, calf, core, cardio, generic, legpress, legcurl | Composed locally with Pillow from existing, upright `public/mascot` poses plus simple drawn equipment. Canva refused further generation requests, so these are not newly generated art |
 
 Check Canva's AI terms before commercial use.

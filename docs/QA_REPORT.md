@@ -1,5 +1,7 @@
 # QA report (2026-12-28)
 
+Snapshot of the first build. It predates the gorilla takeover redesign, the feed, the report and the profile.
+
 | Check | Result |
 |---|---|
 | ESLint, tsc checkJs | VERIFIED clean |

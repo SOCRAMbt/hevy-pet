@@ -55,7 +55,7 @@
         </div>
         <p class="notice" id="oauth-missing" data-i18n="oauthMissing" hidden>Connecting a Hevy account is not set up on this server yet. The demo works, with invented data.</p>
         <p class="fineprint">
-          <span data-i18n="reassure">Read-only: nothing in your Hevy account changes and nothing is published. Kept in server memory, not on disk. Disconnect and it is gone.</span>
+          <span data-i18n="reassure">Read-only: reads your username, workouts and exercise list. Nothing in Hevy changes, nothing is published, no one else receives them. Kept in server memory, not on disk. Disconnect and it is gone.</span>
           <a href="/privacy.html" data-i18n="privacyMore">What is read, exactly</a>
         </p>
       </div>
@@ -74,11 +74,13 @@
             <div><dt data-i18n="duration">Duration</dt><dd>1h 14min</dd></div>
             <div><dt data-i18n="volume">Volume</dt><dd data-i18n="sampleVolume">6,480 kg</dd></div>
             <div><dt data-i18n="sets">Sets</dt><dd>16</dd></div>
+            <div><dt data-i18n="records">Records</dt><dd class="rec"><svg class="icon trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6"/></svg>1</dd></div>
           </dl>
           <ul class="exercises">
             <li><span class="thumb"><img src="/art/bench.webp" width="44" height="44" alt=""><img class="bomb bomb-0" src="/mascot/avatar.png" width="22" height="22" alt=""></span><span data-i18n="sampleBench">4 sets Bench Press (Barbell)</span></li>
             <li><span class="thumb"><img src="/art/fly.webp" width="44" height="44" alt=""><img class="bomb bomb-1" src="/mascot/avatar.png" width="22" height="22" alt=""></span><span data-i18n="sampleFly">3 sets Chest Fly (Machine)</span></li>
           </ul>
+          <ul class="records"><li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9 18h6"/></svg><span data-i18n="sampleRecord">Bench Press (Barbell): best weight in this example. He says it is his.</span></li></ul>
           <div class="thread">
             <div class="comment"><img class="avatar avatar-sm" src="/mascot/avatar.png" width="30" height="30" alt=""><p class="bubble"><b data-i18n="gorilla">GORILLA</b><span data-i18n="sampleComment">Great session. Very proud of me.</span></p></div>
             <div class="comment mine"><p class="bubble"><b data-i18n="youName">You</b><span data-i18n="sampleReply">That was MY workout.</span></p></div>
@@ -146,7 +148,7 @@
         <img class="avatar avatar-lg" src="/mascot/avatar.png" width="72" height="72" alt="">
         <p class="who" id="profile-who"></p>
         <dl class="counts">
-          <div><dt data-i18n="factWorkouts">Workouts</dt><dd id="count-workouts"></dd></div>
+          <div><dt id="count-label">Workouts</dt><dd id="count-workouts"></dd></div>
           <div><dt data-i18n="followers">Followers</dt><dd data-i18n="followersValue">Him</dd></div>
           <div><dt data-i18n="following">Following</dt><dd data-i18n="followingValue">You</dd></div>
         </dl>

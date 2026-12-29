@@ -58,7 +58,8 @@ function go(step) {
   story.index = next;
   render();
   // A button that just became disabled drops focus to the page, and the arrow keys with it.
-  if (!$('#report-dialog').contains(document.activeElement)) $(next ? '#report-prev' : '#report-next').focus();
+  const focused = /** @type {any} */ (document.activeElement);
+  if (focused?.disabled || !$('#report-dialog').contains(focused)) $(next ? '#report-prev' : '#report-next').focus();
 }
 
 /** @param {{ cards: any[], lang: string, unit: string, strings: any, chrome: any, windowNote: string }} options */

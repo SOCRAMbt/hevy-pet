@@ -18,415 +18,415 @@ TAP version 13
 # Subtest: set eligibility, classification and volume
 ok 1 - set eligibility, classification and volume
   ---
-  duration_ms: 36.8759
+  duration_ms: 33.547
   type: 'test'
   ...
 # Subtest: window is 90 local calendar days
 ok 2 - window is 90 local calendar days
   ---
-  duration_ms: 1.7332
+  duration_ms: 1.4209
   type: 'test'
   ...
 # Subtest: time zone moves dates, hours and weekdays; invalid falls back to UTC
 ok 3 - time zone moves dates, hours and weekdays; invalid falls back to UTC
   ---
-  duration_ms: 2.4913
+  duration_ms: 2.0295
   type: 'test'
   ...
 # Subtest: DST transitions do not break week streaks or hours
 ok 4 - DST transitions do not break week streaks or hours
   ---
-  duration_ms: 1.0757
+  duration_ms: 0.9524
   type: 'test'
   ...
 # Subtest: durations, titles and defaults
 ok 5 - durations, titles and defaults
   ---
-  duration_ms: 3.0317
+  duration_ms: 2.1809
   type: 'test'
   ...
 # Subtest: Spanish factory titles count as default
 ok 6 - Spanish factory titles count as default
   ---
-  duration_ms: 1.1449
+  duration_ms: 0.8079
   type: 'test'
   ...
 # Subtest: missing and malformed data is skipped, never invented
 ok 7 - missing and malformed data is skipped, never invented
   ---
-  duration_ms: 2.2846
+  duration_ms: 1.454
   type: 'test'
   ...
 # Subtest: state and confidence
 ok 8 - state and confidence
   ---
-  duration_ms: 2.3767
+  duration_ms: 1.3002
   type: 'test'
   ...
 # Subtest: demo scenarios are deterministic, synthetic and cover the metrics
 ok 9 - demo scenarios are deterministic, synthetic and cover the metrics
   ---
-  duration_ms: 24.7777
+  duration_ms: 24.7346
   type: 'test'
   ...
 # Subtest: a veteran is never new, whatever the window holds
 ok 10 - a veteran is never new, whatever the window holds
   ---
-  duration_ms: 1.6411
+  duration_ms: 2.4339
   type: 'test'
   ...
 # Subtest: warm-up-only exercises count as present
 ok 11 - warm-up-only exercises count as present
   ---
-  duration_ms: 0.7342
+  duration_ms: 1.2788
   type: 'test'
   ...
 # Subtest: volume is rounded down, never up
 ok 12 - volume is rounded down, never up
   ---
-  duration_ms: 0.9193
+  duration_ms: 1.2322
   type: 'test'
   ...
 # Subtest: sessions over 360 minutes are counted as dropped
 ok 13 - sessions over 360 minutes are counted as dropped
   ---
-  duration_ms: 0.6228
+  duration_ms: 0.9829
   type: 'test'
   ...
 # Subtest: feed shape: newest first, at most 10, first 3 exercises, metrics rules
 ok 14 - feed shape: newest first, at most 10, first 3 exercises, metrics rules
   ---
-  duration_ms: 53.2586
+  duration_ms: 55.105
   type: 'test'
   ...
 # Subtest: missing data is null, never invented; invalid entries are skipped
 ok 15 - missing data is null, never invented; invalid entries are skipped
   ---
-  duration_ms: 1.7647
+  duration_ms: 3.6195
   type: 'test'
   ...
 # Subtest: clock, duration, title and structure conditions
 ok 16 - clock, duration, title and structure conditions
   ---
-  duration_ms: 13.1793
+  duration_ms: 11.1827
   type: 'test'
   ...
 # Subtest: comparison with the previous session of the same exercise
 ok 17 - comparison with the previous session of the same exercise
   ---
-  duration_ms: 3.6136
+  duration_ms: 3.3025
   type: 'test'
   ...
 # Subtest: history claims need complete coverage and a strict record
 ok 18 - history claims need complete coverage and a strict record
   ---
-  duration_ms: 6.1562
+  duration_ms: 3.9312
   type: 'test'
   ...
 # Subtest: longest break counts the empty stretches at both ends of the window; days off exclude both workout days
 ok 19 - longest break counts the empty stretches at both ends of the window; days off exclude both workout days
   ---
-  duration_ms: 6.5228
+  duration_ms: 5.5713
   type: 'test'
   ...
 # Subtest: same day: the second of two can say so, a third cannot
 ok 20 - same day: the second of two can say so, a third cannot
   ---
-  duration_ms: 3.2183
+  duration_ms: 4.1469
   type: 'test'
   ...
 # Subtest: duration records are dropped when any duration in the window is excluded
 ok 21 - duration records are dropped when any duration in the window is excluded
   ---
-  duration_ms: 5.5862
+  duration_ms: 4.8803
   type: 'test'
   ...
 # Subtest: the same exercise logged in several blocks counts as one
 ok 22 - the same exercise logged in several blocks counts as one
   ---
-  duration_ms: 4.4656
+  duration_ms: 3.2439
   type: 'test'
   ...
 # Subtest: copy makes no claim its condition cannot prove
 ok 23 - copy makes no claim its condition cannot prove
   ---
-  duration_ms: 3.8181
+  duration_ms: 3.3291
   type: 'test'
   ...
 # Subtest: demo posts differ from each other and show a spread of jokes
 ok 24 - demo posts differ from each other and show a spread of jokes
   ---
-  duration_ms: 30.8645
+  duration_ms: 32.3627
   type: 'test'
   ...
 # Subtest: time zone decides the hour
 ok 25 - time zone decides the hour
   ---
-  duration_ms: 0.7034
+  duration_ms: 0.879
   type: 'test'
   ...
 # Subtest: library: size, moods, both languages, no forbidden topics
 ok 26 - library: size, moods, both languages, no forbidden topics
   ---
-  duration_ms: 1.0511
+  duration_ms: 1.5434
   type: 'test'
   ...
 # Subtest: every comment and reply renders cleanly whenever its condition holds
 ok 27 - every comment and reply renders cleanly whenever its condition holds
   ---
-  duration_ms: 12.6121
+  duration_ms: 11.0794
   type: 'test'
   ...
 # Subtest: posts: unique comments and comebacks, 2-3 replies, stable between visits and when a workout is added
 ok 28 - posts: unique comments and comebacks, 2-3 replies, stable between visits and when a workout is added
   ---
-  duration_ms: 14.7199
+  duration_ms: 15.7741
   type: 'test'
   ...
 # Subtest: ten identical workouts still get ten different comments
 ok 29 - ten identical workouts still get ten different comments
   ---
-  duration_ms: 1.2834
+  duration_ms: 1.3252
   type: 'test'
   ...
 # Subtest: H1: banner only when the whole account is small
 ok 30 - H1: banner only when the whole account is small
   ---
-  duration_ms: 1.2162
+  duration_ms: 1.8814
   type: 'test'
   ...
 # Subtest: M6: the current joke is not sent back as seen
 ok 31 - M6: the current joke is not sent back as seen
   ---
-  duration_ms: 1.1026
+  duration_ms: 1.1425
   type: 'test'
   ...
 # Subtest: L1: every known code has copy in both languages; unknown ones are neutral
 ok 32 - L1: every known code has copy in both languages; unknown ones are neutral
   ---
-  duration_ms: 0.4943
+  duration_ms: 0.5576
   type: 'test'
   ...
 # Subtest: L4: the poster prints its window, and says when it is partial
 ok 33 - L4: the poster prints its window, and says when it is partial
   ---
-  duration_ms: 1.5647
+  duration_ms: 1.5527
   type: 'test'
   ...
 # Subtest: L6: stale requests are aborted and there is a single Connect link
 ok 34 - L6: stale requests are aborted and there is a single Connect link
   ---
-  duration_ms: 13.0871
+  duration_ms: 11.0691
   type: 'test'
   ...
 # Subtest: M5: privacy page states retention periods in both languages
 ok 35 - M5: privacy page states retention periods in both languages
   ---
-  duration_ms: 1.8547
+  duration_ms: 1.6155
   type: 'test'
   ...
 # Subtest: at least 36 jokes, unique ids, both languages complete
 ok 36 - at least 36 jokes, unique ids, both languages complete
   ---
-  duration_ms: 2.9427
+  duration_ms: 2.255
   type: 'test'
   ...
 # Subtest: every joke is reachable in some scenario
 ok 37 - every joke is reachable in some scenario
   ---
-  duration_ms: 65.1691
+  duration_ms: 73.7135
   type: 'test'
   ...
 # Subtest: no leaked placeholders, undefined, NaN or null in any output
 ok 38 - no leaked placeholders, undefined, NaN or null in any output
   ---
-  duration_ms: 63.8454
+  duration_ms: 61.7706
   type: 'test'
   ...
 # Subtest: each when() is true at its boundary and false just past it
 ok 39 - each when() is true at its boundary and false just past it
   ---
-  duration_ms: 0.9149
+  duration_ms: 0.9199
   type: 'test'
   ...
 # Subtest: empty account gets the empty joke first, then only claim-free fallbacks
 ok 40 - empty account gets the empty joke first, then only claim-free fallbacks
   ---
-  duration_ms: 0.7819
+  duration_ms: 0.7553
   type: 'test'
   ...
 # Subtest: unknown metrics yield fallbacks only
 ok 41 - unknown metrics yield fallbacks only
   ---
-  duration_ms: 0.4322
+  duration_ms: 0.3767
   type: 'test'
   ...
 # Subtest: new account gets no habit claims
 ok 42 - new account gets no habit claims
   ---
-  duration_ms: 0.9547
+  duration_ms: 0.9732
   type: 'test'
   ...
 # Subtest: partial coverage is disclosed and absence or exact-smallness claims are suppressed
 ok 43 - partial coverage is disclosed and absence or exact-smallness claims are suppressed
   ---
-  duration_ms: 9.7731
+  duration_ms: 9.6614
   type: 'test'
   ...
 # Subtest: singular and plural forms
 ok 44 - singular and plural forms
   ---
-  duration_ms: 16.4295
+  duration_ms: 21.7472
   type: 'test'
   ...
 # Subtest: seen jokes move behind unseen ones; fallbacks stay last
 ok 45 - seen jokes move behind unseen ones; fallbacks stay last
   ---
-  duration_ms: 7.3238
+  duration_ms: 9.3445
   type: 'test'
   ...
 # Subtest: ids are not repeated and neighbouring categories differ at the top
 ok 46 - ids are not repeated and neighbouring categories differ at the top
   ---
-  duration_ms: 3.5004
+  duration_ms: 3.9138
   type: 'test'
   ...
 # Subtest: long custom titles are truncated
 ok 47 - long custom titles are truncated
   ---
-  duration_ms: 4.6046
+  duration_ms: 4.6969
   type: 'test'
   ...
 # Subtest: copy avoids banned topics
 ok 48 - copy avoids banned topics
   ---
-  duration_ms: 3.6824
+  duration_ms: 3.6175
   type: 'test'
   ...
 # Subtest: H1: an old account with a quiet window is not an origin story
 ok 49 - H1: an old account with a quiet window is not an origin story
   ---
-  duration_ms: 0.8387
+  duration_ms: 0.8458
   type: 'test'
   ...
 # Subtest: H2: unnamed or unclassified sets above the top suppress muscle claims
 ok 50 - H2: unnamed or unclassified sets above the top suppress muscle claims
   ---
-  duration_ms: 3.3238
+  duration_ms: 3.5256
   type: 'test'
   ...
 # Subtest: M1: distinct-exercise claims use every exercise, and "on repeat" needs repeats
 ok 51 - M1: distinct-exercise claims use every exercise, and "on repeat" needs repeats
   ---
-  duration_ms: 6.5628
+  duration_ms: 6.2351
   type: 'test'
   ...
 # Subtest: M2: volume is scoped to working sets and never "over" at the boundary
 ok 52 - M2: volume is scoped to working sets and never "over" at the boundary
   ---
-  duration_ms: 12.6309
+  duration_ms: 11.8136
   type: 'test'
   ...
 # Subtest: M3: dropped long sessions suppress "longest"; the two duration jokes exclude each other
 ok 53 - M3: dropped long sessions suppress "longest"; the two duration jokes exclude each other
   ---
-  duration_ms: 0.2936
+  duration_ms: 0.2957
   type: 'test'
   ...
 # Subtest: L7: the early-start joke says nothing about the sun
 ok 54 - L7: the early-start joke says nothing about the sun
   ---
-  duration_ms: 0.1987
+  duration_ms: 0.1902
   type: 'test'
   ...
 # Subtest: quality: cut jokes stay cut and the empty-account Spanish reads naturally
 ok 55 - quality: cut jokes stay cut and the empty-account Spanish reads naturally
   ---
-  duration_ms: 0.1224
+  duration_ms: 0.128
   type: 'test'
   ...
 # Subtest: M6: both languages rank the same ids for the same seen list
 ok 56 - M6: both languages rank the same ids for the same seen list
   ---
-  duration_ms: 9.0422
+  duration_ms: 10.3026
   type: 'test'
   ...
 # Subtest: records: only the strictly heaviest session of a complete window
 ok 57 - records: only the strictly heaviest session of a complete window
   ---
-  duration_ms: 46.8483
+  duration_ms: 46.6886
   type: 'test'
   ...
 # Subtest: records: repeated blocks take the max; warm-ups, zero reps, assisted and unknown exercises never count
 ok 58 - records: repeated blocks take the max; warm-ups, zero reps, assisted and unknown exercises never count
   ---
-  duration_ms: 5.6635
+  duration_ms: 5.345
   type: 'test'
   ...
 # Subtest: thumbnails only from the Hevy image host over https
 ok 59 - thumbnails only from the Hevy image host over https
   ---
-  duration_ms: 1.5106
+  duration_ms: 2.0553
   type: 'test'
   ...
 # Subtest: art keys for English and Spanish titles, then muscle group, then generic
 ok 60 - art keys for English and Spanish titles, then muscle group, then generic
   ---
-  duration_ms: 1.1715
+  duration_ms: 1.7871
   type: 'test'
   ...
 # Subtest: weeks: whole Monday weeks inside the window, oldest first, counted by local day
 ok 61 - weeks: whole Monday weeks inside the window, oldest first, counted by local day
   ---
-  duration_ms: 3.8078
+  duration_ms: 4.1465
   type: 'test'
   ...
 # Subtest: week notes are never repeated and superlatives are strict
 ok 62 - week notes are never repeated and superlatives are strict
   ---
-  duration_ms: 1.5784
+  duration_ms: 1.4851
   type: 'test'
   ...
 # Subtest: muscles: biggest first, nothing from partial history
 ok 63 - muscles: biggest first, nothing from partial history
   ---
-  duration_ms: 0.5327
+  duration_ms: 0.5272
   type: 'test'
   ...
 # Subtest: report: five bilingual cards from real numbers, or none
 ok 64 - report: five bilingual cards from real numbers, or none
   ---
-  duration_ms: 10.1669
+  duration_ms: 10.0474
   type: 'test'
   ...
 # Subtest: report fallbacks: no weights, ties for weekday, user titles cannot forge tokens
 ok 65 - report fallbacks: no weights, ties for weekday, user titles cannot forge tokens
   ---
-  duration_ms: 6.0603
+  duration_ms: 6.2902
   type: 'test'
   ...
 # Subtest: weights in post comments travel as {kg:n} tokens
 ok 66 - weights in post comments travel as {kg:n} tokens
   ---
-  duration_ms: 12.8168
+  duration_ms: 11.9728
   type: 'test'
   ...
 # Subtest: his lines about your own stuff appear only when the workout really has it
 ok 67 - his lines about your own stuff appear only when the workout really has it
   ---
-  duration_ms: 4.3832
+  duration_ms: 4.3554
   type: 'test'
   ...
 # Subtest: all-time line needs a real total of at least 100
 ok 68 - all-time line needs a real total of at least 100
   ---
-  duration_ms: 0.8303
+  duration_ms: 0.9139
   type: 'test'
   ...
 # Subtest: custody agreement: real counts from a complete window, or nothing
 ok 69 - custody agreement: real counts from a complete window, or nothing
   ---
-  duration_ms: 2.4439
+  duration_ms: 1.9052
   type: 'test'
   ...
 1..69
@@ -437,7 +437,7 @@ ok 69 - custody agreement: real counts from a complete window, or nothing
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 453.3098
+# duration_ms 468.9916
 
 > hevy-pet@1.0.0 test:integration
 > node --test "test/integration/*.test.js"
@@ -446,307 +446,307 @@ TAP version 13
 # Subtest: a connected account gets its username and its own workouts, read with GETs only and cached
 ok 1 - a connected account gets its username and its own workouts, read with GETs only and cached
   ---
-  duration_ms: 286.5092
+  duration_ms: 303.4314
   type: 'test'
   ...
 # Subtest: an empty account has an empty feed
 ok 2 - an empty account has an empty feed
   ---
-  duration_ms: 73.8431
+  duration_ms: 61.7362
   type: 'test'
   ...
 # Subtest: the page may load exercise thumbnails from the Hevy image host and nowhere else
 ok 3 - the page may load exercise thumbnails from the Hevy image host and nowhere else
   ---
-  duration_ms: 91.8643
+  duration_ms: 115.6968
   type: 'test'
   ...
 # Subtest: demo scenarios have a feed and no username
 ok 4 - demo scenarios have a feed and no username
   ---
-  duration_ms: 187.341
+  duration_ms: 156.6048
   type: 'test'
   ...
 # Subtest: paginates with the documented page sizes and caches per session
 ok 5 - paginates with the documented page sizes and caches per session
   ---
-  duration_ms: 329.1348
+  duration_ms: 325.9069
   type: 'test'
   ...
 # Subtest: stops early only when newest-first order passes the window
 ok 6 - stops early only when newest-first order passes the window
   ---
-  duration_ms: 80.4594
+  duration_ms: 83.6874
   type: 'test'
   ...
 # Subtest: page cap: unordered or unfinished history is reported as incomplete
 ok 7 - page cap: unordered or unfinished history is reported as incomplete
   ---
-  duration_ms: 189.7462
+  duration_ms: 187.643
   type: 'test'
   ...
 # Subtest: empty account
 ok 8 - empty account
   ---
-  duration_ms: 71.9989
+  duration_ms: 71.2424
   type: 'test'
   ...
 # Subtest: upstream 429 becomes rate_limited
 ok 9 - upstream 429 becomes rate_limited
   ---
-  duration_ms: 65.4362
+  duration_ms: 63.5289
   type: 'test'
   ...
 # Subtest: upstream 500 becomes hevy_unavailable
 ok 10 - upstream 500 becomes hevy_unavailable
   ---
-  duration_ms: 62.526
+  duration_ms: 61.9558
   type: 'test'
   ...
 # Subtest: upstream 503 becomes hevy_unavailable
 ok 11 - upstream 503 becomes hevy_unavailable
   ---
-  duration_ms: 53.5891
+  duration_ms: 60.9776
   type: 'test'
   ...
 # Subtest: upstream malformed becomes bad_response
 ok 12 - upstream malformed becomes bad_response
   ---
-  duration_ms: 39.5787
+  duration_ms: 66.7074
   type: 'test'
   ...
 # Subtest: upstream 404 becomes bad_response
 ok 13 - upstream 404 becomes bad_response
   ---
-  duration_ms: 46.4649
+  duration_ms: 60.3523
   type: 'test'
   ...
 # Subtest: upstream 403 becomes reauthorize
 ok 14 - upstream 403 becomes reauthorize
   ---
-  duration_ms: 60.7074
+  duration_ms: 60.7664
   type: 'test'
   ...
 # Subtest: upstream 401 becomes reauthorize
 ok 15 - upstream 401 becomes reauthorize
   ---
-  duration_ms: 89.3976
+  duration_ms: 91.2386
   type: 'test'
   ...
 # Subtest: errors are not cached and a failing count only loses the total
 ok 16 - errors are not cached and a failing count only loses the total
   ---
-  duration_ms: 148.2123
+  duration_ms: 144.4052
   type: 'test'
   ...
 # Subtest: timeout
 ok 17 - timeout
   ---
-  duration_ms: 242.6982
+  duration_ms: 225.8321
   type: 'test'
   ...
 # Subtest: request budget and shared upstream limit
 ok 18 - request budget and shared upstream limit
   ---
-  duration_ms: 129.3753
+  duration_ms: 129.2059
   type: 'test'
   ...
 # Subtest: an upstream error backs the session off for about 15 s
 ok 19 - an upstream error backs the session off for about 15 s
   ---
-  duration_ms: 182.5836
+  duration_ms: 178.8395
   type: 'test'
   ...
 # Subtest: sweep drops expired workout caches
 ok 20 - sweep drops expired workout caches
   ---
-  duration_ms: 117.0031
+  duration_ms: 63.2051
   type: 'test'
   ...
 # Subtest: connect: exact redirect URI, rotated HttpOnly session, no tokens in browser or logs
 ok 21 - connect: exact redirect URI, rotated HttpOnly session, no tokens in browser or logs
   ---
-  duration_ms: 280.3765
+  duration_ms: 286.1719
   type: 'test'
   ...
 # Subtest: https origin marks the cookie Secure; production ignores upstream overrides
 ok 22 - https origin marks the cookie Secure; production ignores upstream overrides
   ---
-  duration_ms: 25.0805
+  duration_ms: 22.2486
   type: 'test'
   ...
 # Subtest: without credentials OAuth is unavailable
 ok 23 - without credentials OAuth is unavailable
   ---
-  duration_ms: 25.7636
+  duration_ms: 33.4577
   type: 'test'
   ...
 # Subtest: denial
 ok 24 - denial
   ---
-  duration_ms: 38.1725
+  duration_ms: 35.1029
   type: 'test'
   ...
 # Subtest: invalid, replayed, foreign and expired state are rejected
 ok 25 - invalid, replayed, foreign and expired state are rejected
   ---
-  duration_ms: 152.6808
+  duration_ms: 132.9168
   type: 'test'
   ...
 # Subtest: failed code exchange
 ok 26 - failed code exchange
   ---
-  duration_ms: 50.9819
+  duration_ms: 52.7257
   type: 'test'
   ...
 # Subtest: expired token is refreshed once and rotated
 ok 27 - expired token is refreshed once and rotated
   ---
-  duration_ms: 215.7539
+  duration_ms: 227.7476
   type: 'test'
   ...
 # Subtest: a 401 from the API refreshes once and retries
 ok 28 - a 401 from the API refreshes once and retries
   ---
-  duration_ms: 137.6155
+  duration_ms: 129.9099
   type: 'test'
   ...
 # Subtest: concurrent requests share one refresh
 ok 29 - concurrent requests share one refresh
   ---
-  duration_ms: 252.3129
+  duration_ms: 278.2155
   type: 'test'
   ...
 # Subtest: failed refresh drops the tokens and asks to reauthorize
 ok 30 - failed refresh drops the tokens and asks to reauthorize
   ---
-  duration_ms: 90.6509
+  duration_ms: 75.3031
   type: 'test'
   ...
 # Subtest: disconnect defeats an in-flight refresh
 ok 31 - disconnect defeats an in-flight refresh
   ---
-  duration_ms: 451.5643
+  duration_ms: 449.2634
   type: 'test'
   ...
 # Subtest: disconnect defeats an in-flight fetch
 ok 32 - disconnect defeats an in-flight fetch
   ---
-  duration_ms: 326.4012
+  duration_ms: 312.763
   type: 'test'
   ...
 # Subtest: disconnect during the code exchange discards the tokens
 ok 33 - disconnect during the code exchange discards the tokens
   ---
-  duration_ms: 203.5588
+  duration_ms: 205.7927
   type: 'test'
   ...
 # Subtest: disconnect deletes data and sessions are isolated
 ok 34 - disconnect deletes data and sessions are isolated
   ---
-  duration_ms: 301.4988
+  duration_ms: 279.8932
   type: 'test'
   ...
 # Subtest: idle sessions expire and lose their tokens
 ok 35 - idle sessions expire and lose their tokens
   ---
-  duration_ms: 31.1581
+  duration_ms: 47.5556
   type: 'test'
   ...
 # Subtest: a 429 from the token endpoint keeps the tokens
 ok 36 - a 429 from the token endpoint keeps the tokens
   ---
-  duration_ms: 146.9394
+  duration_ms: 177.8168
   type: 'test'
   ...
 # Subtest: a 500 from the token endpoint keeps the tokens
 ok 37 - a 500 from the token endpoint keeps the tokens
   ---
-  duration_ms: 158.7128
+  duration_ms: 193.1931
   type: 'test'
   ...
 # Subtest: a 503 from the token endpoint keeps the tokens
 ok 38 - a 503 from the token endpoint keeps the tokens
   ---
-  duration_ms: 135.1034
+  duration_ms: 151.3224
   type: 'test'
   ...
 # Subtest: a 403 from the token endpoint keeps the tokens
 ok 39 - a 403 from the token endpoint keeps the tokens
   ---
-  duration_ms: 158.5051
+  duration_ms: 154.8605
   type: 'test'
   ...
 # Subtest: a refresh timeout keeps the tokens
 ok 40 - a refresh timeout keeps the tokens
   ---
-  duration_ms: 131.1054
+  duration_ms: 134.5841
   type: 'test'
   ...
 # Subtest: a 401 from the token endpoint revokes
 ok 41 - a 401 from the token endpoint revokes
   ---
-  duration_ms: 61.3349
+  duration_ms: 76.2063
   type: 'test'
   ...
 # Subtest: a 429 during the code exchange is reported as rate_limited
 ok 42 - a 429 during the code exchange is reported as rate_limited
   ---
-  duration_ms: 46.219
+  duration_ms: 32.2954
   type: 'test'
   ...
 # Subtest: static files, types, headers and traversal
 ok 43 - static files, types, headers and traversal
   ---
-  duration_ms: 206.14
+  duration_ms: 207.8944
   type: 'test'
   ...
 # Subtest: POSTs need a matching Origin and CSRF token
 ok 44 - POSTs need a matching Origin and CSRF token
   ---
-  duration_ms: 121.6349
+  duration_ms: 134.9893
   type: 'test'
   ...
 # Subtest: demo scenarios rotate the session and never touch Hevy
 ok 45 - demo scenarios rotate the session and never touch Hevy
   ---
-  duration_ms: 128.5346
+  duration_ms: 155.8585
   type: 'test'
   ...
 # Subtest: key mode: localhost and non-production only
 ok 46 - key mode: localhost and non-production only
   ---
-  duration_ms: 116.1279
+  duration_ms: 111.694
   type: 'test'
   ...
 # Subtest: per-IP rate limit on API and OAuth routes
 ok 47 - per-IP rate limit on API and OAuth routes
   ---
-  duration_ms: 83.8893
+  duration_ms: 106.2043
   type: 'test'
   ...
 # Subtest: default limit tolerates a serial e2e run
 ok 48 - default limit tolerates a serial e2e run
   ---
-  duration_ms: 1257.9823
+  duration_ms: 1115.2047
   type: 'test'
   ...
 # Subtest: dev loopback pages are moved to the configured origin
 ok 49 - dev loopback pages are moved to the configured origin
   ---
-  duration_ms: 20.3551
+  duration_ms: 27.7104
   type: 'test'
   ...
 # Subtest: eviction takes anonymous, then demo, then real sessions
 ok 50 - eviction takes anonymous, then demo, then real sessions
   ---
-  duration_ms: 0.7204
+  duration_ms: 1.2247
   type: 'test'
   ...
 # Subtest: production warns when TRUST_PROXY is unset
 ok 51 - production warns when TRUST_PROXY is unset
   ---
-  duration_ms: 0.4061
+  duration_ms: 1.039
   type: 'test'
   ...
 1..51
@@ -757,7 +757,7 @@ ok 51 - production warns when TRUST_PROXY is unset
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3829.4027
+# duration_ms 3885.3851
 
 > hevy-pet@1.0.0 build
 > node scripts/build.mjs
@@ -768,53 +768,61 @@ build ok -> dist/
 > playwright test
 
 
-Running 46 tests using 1 worker
+Running 54 tests using 1 worker
 
-  ✓   1 [desktop] › test\e2e\app.spec.js:20:1 › landing: mascot, connect, demo, privacy (643ms)
-  ✓   2 [desktop] › test\e2e\app.spec.js:29:1 › OAuth connect, dashboard with evidence, disconnect (4.7s)
-  ✓   3 [desktop] › test\e2e\app.spec.js:42:1 › demo: roast rotates, mascot renders, language switches (853ms)
-  ✓   4 [desktop] › test\e2e\app.spec.js:57:1 › share: preview then explicit PNG export (817ms)
-  ✓   5 [desktop] › test\e2e\app.spec.js:66:1 › empty history (453ms)
-  ✓   6 [desktop] › test\e2e\app.spec.js:73:1 › loading then API error with a way out (1.8s)
-  ✓   7 [desktop] › test\e2e\app.spec.js:85:1 › OAuth denial is explained (308ms)
-  ✓   8 [desktop] › test\e2e\app.spec.js:90:1 › security headers and no traversal (119ms)
-  ✓   9 [desktop] › test\e2e\app.spec.js:122:1 › stolen post: untrusted text stays text, stats only when known (825ms)
+  ✓   1 [desktop] › test\e2e\app.spec.js:20:1 › landing: mascot, connect, demo, privacy (661ms)
+  ✓   2 [desktop] › test\e2e\app.spec.js:29:1 › OAuth connect, dashboard with evidence, disconnect (4.8s)
+  ✓   3 [desktop] › test\e2e\app.spec.js:42:1 › demo: roast rotates, mascot renders, language switches (1.1s)
+  ✓   4 [desktop] › test\e2e\app.spec.js:57:1 › share: preview then explicit PNG export (1.2s)
+  ✓   5 [desktop] › test\e2e\app.spec.js:66:1 › empty history (733ms)
+  ✓   6 [desktop] › test\e2e\app.spec.js:73:1 › loading then API error with a way out (1.5s)
+  ✓   7 [desktop] › test\e2e\app.spec.js:85:1 › OAuth denial is explained (316ms)
+  ✓   8 [desktop] › test\e2e\app.spec.js:90:1 › security headers and no traversal (135ms)
+  ✓   9 [desktop] › test\e2e\app.spec.js:122:1 › stolen post: untrusted text stays text, stats only when known (792ms)
   ✓  10 [desktop] › test\e2e\app.spec.js:137:1 › stolen post: replies get a comeback, likes toggle, both survive a language switch (1.1s)
-  ✓  11 [desktop] › test\e2e\app.spec.js:156:1 › stolen post: share as 4:5 and 9:16 PNG (1.1s)
+  ✓  11 [desktop] › test\e2e\app.spec.js:156:1 › stolen post: share as 4:5 and 9:16 PNG (1.0s)
   ✓  12 [desktop] › test\e2e\app.spec.js:171:1 › empty feed says so (585ms)
-  ✓  13 [desktop] › test\e2e\app.spec.js:178:1 › real demo feed renders in both languages (866ms)
-  ✓  14 [desktop] › test\e2e\app.spec.js:190:1 › disconnect leaves nothing from the account in the page (1.1s)
-  ✓  15 [desktop] › test\e2e\app.spec.js:210:1 › light look even when the system is dark (307ms)
+  ✓  13 [desktop] › test\e2e\app.spec.js:178:1 › real demo feed renders in both languages (822ms)
+  ✓  14 [desktop] › test\e2e\app.spec.js:190:1 › disconnect leaves nothing from the account in the page (1.2s)
+  ✓  15 [desktop] › test\e2e\app.spec.js:210:1 › light look even when the system is dark (318ms)
   ✓  16 [desktop] › test\e2e\app.spec.js:239:1 › takeover plays once, is skippable, and can be replayed (4.9s)
-  ✓  17 [desktop] › test\e2e\app.spec.js:253:1 › takeover with reduced motion stands still until dismissed (4.8s)
-  ✓  18 [desktop] › test\e2e\app.spec.js:263:1 › pictures, records, units and the real Hevy link (969ms)
-  ✓  19 [desktop] › test\e2e\app.spec.js:281:1 › demo mode only copies, it never links to a workout that does not exist (629ms)
-  ✓  20 [desktop] › test\e2e\app.spec.js:287:1 › gorilla report: five cards, keyboard and export (1.4s)
-  ✓  21 [desktop] › test\e2e\app.spec.js:304:1 › his profile: weekly bars, his note and the muscle split (831ms)
-  ✓  22 [desktop] › test\e2e\app.spec.js:319:1 › the argument exports, and the fifth reply brings the custody agreement (3.4s)
-  ✓  23 [desktop] › test\e2e\app.spec.js:339:1 › a newer workout than last time is marked (779ms)
-  ✓  24 [mobile] › test\e2e\app.spec.js:20:1 › landing: mascot, connect, demo, privacy (585ms)
-  ✓  25 [mobile] › test\e2e\app.spec.js:29:1 › OAuth connect, dashboard with evidence, disconnect (4.6s)
-  ✓  26 [mobile] › test\e2e\app.spec.js:42:1 › demo: roast rotates, mascot renders, language switches (873ms)
-  ✓  27 [mobile] › test\e2e\app.spec.js:57:1 › share: preview then explicit PNG export (790ms)
-  ✓  28 [mobile] › test\e2e\app.spec.js:66:1 › empty history (459ms)
-  ✓  29 [mobile] › test\e2e\app.spec.js:73:1 › loading then API error with a way out (1.3s)
-  ✓  30 [mobile] › test\e2e\app.spec.js:85:1 › OAuth denial is explained (292ms)
-  ✓  31 [mobile] › test\e2e\app.spec.js:90:1 › security headers and no traversal (121ms)
-  ✓  32 [mobile] › test\e2e\app.spec.js:122:1 › stolen post: untrusted text stays text, stats only when known (632ms)
-  ✓  33 [mobile] › test\e2e\app.spec.js:137:1 › stolen post: replies get a comeback, likes toggle, both survive a language switch (1.0s)
-  ✓  34 [mobile] › test\e2e\app.spec.js:156:1 › stolen post: share as 4:5 and 9:16 PNG (1.1s)
-  ✓  35 [mobile] › test\e2e\app.spec.js:171:1 › empty feed says so (581ms)
-  ✓  36 [mobile] › test\e2e\app.spec.js:178:1 › real demo feed renders in both languages (875ms)
-  ✓  37 [mobile] › test\e2e\app.spec.js:190:1 › disconnect leaves nothing from the account in the page (1.3s)
-  ✓  38 [mobile] › test\e2e\app.spec.js:210:1 › light look even when the system is dark (319ms)
-  ✓  39 [mobile] › test\e2e\app.spec.js:239:1 › takeover plays once, is skippable, and can be replayed (4.9s)
-  ✓  40 [mobile] › test\e2e\app.spec.js:253:1 › takeover with reduced motion stands still until dismissed (4.7s)
-  ✓  41 [mobile] › test\e2e\app.spec.js:263:1 › pictures, records, units and the real Hevy link (937ms)
-  ✓  42 [mobile] › test\e2e\app.spec.js:281:1 › demo mode only copies, it never links to a workout that does not exist (598ms)
-  ✓  43 [mobile] › test\e2e\app.spec.js:287:1 › gorilla report: five cards, keyboard and export (1.5s)
-  ✓  44 [mobile] › test\e2e\app.spec.js:304:1 › his profile: weekly bars, his note and the muscle split (897ms)
-  ✓  45 [mobile] › test\e2e\app.spec.js:319:1 › the argument exports, and the fifth reply brings the custody agreement (3.4s)
-  ✓  46 [mobile] › test\e2e\app.spec.js:339:1 › a newer workout than last time is marked (787ms)
+  ✓  17 [desktop] › test\e2e\app.spec.js:253:1 › takeover with reduced motion stands still until dismissed (4.7s)
+  ✓  18 [desktop] › test\e2e\app.spec.js:263:1 › pictures, records, units and the real Hevy link (921ms)
+  ✓  19 [desktop] › test\e2e\app.spec.js:281:1 › demo mode only copies, it never links to a workout that does not exist (663ms)
+  ✓  20 [desktop] › test\e2e\app.spec.js:287:1 › gorilla report: five cards, keyboard and export (1.5s)
+  ✓  21 [desktop] › test\e2e\app.spec.js:304:1 › his profile: weekly bars, his note and the muscle split (862ms)
+  ✓  22 [desktop] › test\e2e\app.spec.js:321:1 › the argument exports, and the fifth reply brings the custody agreement (3.5s)
+  ✓  23 [desktop] › test\e2e\app.spec.js:341:1 › a newer workout than last time is marked (764ms)
+  ✓  24 [desktop] › test\e2e\app.spec.js:355:1 › Back closes a dialog, then returns from his profile to the feed where you were (1.0s)
+  ✓  25 [desktop] › test\e2e\app.spec.js:373:1 › a tap outside closes the share dialog (848ms)
+  ✓  26 [desktop] › test\e2e\app.spec.js:381:1 › the report keeps the keyboard on its first and last card (973ms)
+  ✓  27 [desktop] › test\e2e\app.spec.js:392:1 › a wrong address gets a page, the API stays JSON (319ms)
+  ✓  28 [mobile] › test\e2e\app.spec.js:20:1 › landing: mascot, connect, demo, privacy (626ms)
+  ✓  29 [mobile] › test\e2e\app.spec.js:29:1 › OAuth connect, dashboard with evidence, disconnect (4.6s)
+  ✓  30 [mobile] › test\e2e\app.spec.js:42:1 › demo: roast rotates, mascot renders, language switches (902ms)
+  ✓  31 [mobile] › test\e2e\app.spec.js:57:1 › share: preview then explicit PNG export (874ms)
+  ✓  32 [mobile] › test\e2e\app.spec.js:66:1 › empty history (471ms)
+  ✓  33 [mobile] › test\e2e\app.spec.js:73:1 › loading then API error with a way out (1.3s)
+  ✓  34 [mobile] › test\e2e\app.spec.js:85:1 › OAuth denial is explained (296ms)
+  ✓  35 [mobile] › test\e2e\app.spec.js:90:1 › security headers and no traversal (128ms)
+  ✓  36 [mobile] › test\e2e\app.spec.js:122:1 › stolen post: untrusted text stays text, stats only when known (672ms)
+  ✓  37 [mobile] › test\e2e\app.spec.js:137:1 › stolen post: replies get a comeback, likes toggle, both survive a language switch (979ms)
+  ✓  38 [mobile] › test\e2e\app.spec.js:156:1 › stolen post: share as 4:5 and 9:16 PNG (1.1s)
+  ✓  39 [mobile] › test\e2e\app.spec.js:171:1 › empty feed says so (589ms)
+  ✓  40 [mobile] › test\e2e\app.spec.js:178:1 › real demo feed renders in both languages (812ms)
+  ✓  41 [mobile] › test\e2e\app.spec.js:190:1 › disconnect leaves nothing from the account in the page (1.2s)
+  ✓  42 [mobile] › test\e2e\app.spec.js:210:1 › light look even when the system is dark (296ms)
+  ✓  43 [mobile] › test\e2e\app.spec.js:239:1 › takeover plays once, is skippable, and can be replayed (4.9s)
+  ✓  44 [mobile] › test\e2e\app.spec.js:253:1 › takeover with reduced motion stands still until dismissed (4.8s)
+  ✓  45 [mobile] › test\e2e\app.spec.js:263:1 › pictures, records, units and the real Hevy link (864ms)
+  ✓  46 [mobile] › test\e2e\app.spec.js:281:1 › demo mode only copies, it never links to a workout that does not exist (610ms)
+  ✓  47 [mobile] › test\e2e\app.spec.js:287:1 › gorilla report: five cards, keyboard and export (1.3s)
+  ✓  48 [mobile] › test\e2e\app.spec.js:304:1 › his profile: weekly bars, his note and the muscle split (987ms)
+  ✓  49 [mobile] › test\e2e\app.spec.js:321:1 › the argument exports, and the fifth reply brings the custody agreement (3.5s)
+  ✓  50 [mobile] › test\e2e\app.spec.js:341:1 › a newer workout than last time is marked (733ms)
+  ✓  51 [mobile] › test\e2e\app.spec.js:355:1 › Back closes a dialog, then returns from his profile to the feed where you were (939ms)
+  ✓  52 [mobile] › test\e2e\app.spec.js:373:1 › a tap outside closes the share dialog (775ms)
+  ✓  53 [mobile] › test\e2e\app.spec.js:381:1 › the report keeps the keyboard on its first and last card (850ms)
+  ✓  54 [mobile] › test\e2e\app.spec.js:392:1 › a wrong address gets a page, the API stays JSON (249ms)
 
-  46 passed (1.1m)
+  54 passed (1.3m)
