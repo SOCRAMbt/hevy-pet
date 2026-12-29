@@ -1,5 +1,6 @@
 import { STRINGS } from './i18n.js';
-import { drawPoster } from './share.js';
+import { drawPoster, drawStolenPost } from './share.js';
+import { renderFeed, fillWho } from './feed.js';
 import { errorKey, isSmallAccount, posterWindow, seenForReload } from './logic.js';
 
 /** @returns {any} */
@@ -41,6 +42,10 @@ const state = {
   inflight: null,
   /** @type {string[]} seen list behind the roasts on screen */
   sentSeen: [],
+  /** Likes and replies live in the page only. @type {Set<string>} */
+  liked: new Set(),
+  /** @type {Map<string, string[]>} reply ids already sent, per post */
+  said: new Map(),
 };
 if (state.lang !== 'es') state.lang = 'en';
 const t = () => STRINGS[state.lang];
@@ -98,6 +103,7 @@ async function post(path, body) {
 
 function show(screen, { focus = true } = {}) {
   state.screen = screen;
+  document.body.dataset.screen = screen;
   for (const name of SCREENS) $(`#screen-${name}`).hidden = name !== screen;
   renderChrome();
   if (!focus) return;
@@ -110,8 +116,9 @@ function show(screen, { focus = true } = {}) {
 function placeConnect() {
   const link = $('#connect');
   const demo = state.status?.mode === 'demo' && (state.screen === 'dashboard' || state.screen === 'empty');
-  const slot = $(demo ? `#screen-${state.screen} .actions` : '#screen-landing .actions');
-  if (link.parentElement !== slot) slot.prepend(link);
+  const slot = $(!demo ? '#screen-landing .actions' : state.screen === 'empty' ? '#screen-empty .actions' : '#pinned .actions');
+  // In a demo it goes after the post's own buttons, elsewhere it leads.
+  if (link.parentElement !== slot) slot[demo ? 'append' : 'prepend'](link);
   link.classList.toggle('btn-primary', !demo);
 }
 
@@ -133,6 +140,7 @@ function applyLanguage() {
   document.documentElement.lang = state.lang;
   document.title = strings.title;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = strings[el.getAttribute('data-i18n')];
+  for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', strings[el.getAttribute('data-i18n-label')]);
   for (const el of document.querySelectorAll('[data-i18n-alt]')) el.setAttribute('alt', strings[el.getAttribute('data-i18n-alt')]);
   const toggle = $('#lang-toggle');
   toggle.textContent = strings.otherLang;
@@ -161,20 +169,14 @@ function renderRoast() {
   headline.dataset.size = roast.text.length > 130 ? 'long' : roast.text.length > 80 ? 'medium' : 'short';
   $('#evidence').textContent = roast.evidence;
 
-  // Restart the entrance animation.
-  const screen = $('#screen-dashboard');
-  screen.classList.remove('stomp');
-  void screen.offsetWidth;
-  screen.classList.add('stomp');
   markSeen(roast.id);
 }
 
 /** Up to three facts, only the ones the data actually has. */
 function factList(metrics) {
   const strings = t();
-  const n = (value) => new Intl.NumberFormat(state.lang === 'es' ? 'es-AR' : 'en-US').format(value);
+  const n = (value) => new Intl.NumberFormat(locale()).format(value);
   const facts = [];
-  if (metrics.workouts > 0) facts.push([strings.factWorkouts, n(metrics.workouts)]);
   if (metrics.topExercise?.title) facts.push([strings.factTop, `${metrics.topExercise.title} ×${n(metrics.topExercise.sessions)}`]);
   if (metrics.longestWeekStreak > 1) facts.push([strings.factStreak, n(metrics.longestWeekStreak)]);
   if (metrics.medianDurationMin > 0) facts.push([strings.factMedian, `${n(Math.round(metrics.medianDurationMin))} min`]);
@@ -209,9 +211,36 @@ function renderData(focus) {
     return;
   }
   $('#new-banner').hidden = !isSmallAccount(state.data.metrics);
+  renderIdentity();
   renderFacts();
   renderRoast();
+  renderStolen();
   show('dashboard', { focus });
+}
+
+function renderIdentity() {
+  for (const id of ['#pinned-who', '#profile-who']) fillWho($(id), state.data.you, t());
+  $('#count-workouts').textContent = new Intl.NumberFormat(locale()).format(state.data.metrics.workouts ?? 0);
+}
+
+const locale = () => (state.lang === 'es' ? 'es-AR' : 'en-US');
+const feedPosts = () => (Array.isArray(state.data?.feed) ? state.data.feed : []);
+
+function renderStolen() {
+  const posts = feedPosts();
+  renderFeed($('#feed'), {
+    posts,
+    you: state.data.you,
+    lang: state.lang,
+    strings: t(),
+    liked: state.liked,
+    said: state.said,
+    onShare: sharePost,
+  });
+  $('#feed-title').hidden = posts.length === 0;
+  const note = $('#feed-note');
+  note.hidden = !Array.isArray(state.data.feed) || posts.length > 0;
+  note.textContent = t().feedNone;
 }
 
 function showError(code, { focus = true } = {}) {
@@ -282,8 +311,29 @@ async function loadRoasts({ focus = true, keepId = null } = {}) {
       await backToStart();
       return;
     }
+    if (error.code === 'reauthorize') clearPersonal(); // the connection is over
     showError(error.code);
   }
+}
+
+/** Hidden is not gone: everything read from the account leaves the DOM with the connection. */
+function clearPersonal() {
+  state.data = null;
+  state.index = 0;
+  state.liked.clear();
+  state.said.clear();
+  for (const id of ['#feed', '#facts', '#pinned-who', '#profile-who']) $(id).replaceChildren();
+  for (const id of ['#count-workouts', '#facts-title', '#roast-text', '#evidence', '#feed-note', '#empty-title', '#empty-evidence']) $(id).textContent = '';
+  for (const id of ['#mascot', '#share-canvas']) $(id).removeAttribute('aria-label');
+  const mascot = $('#mascot');
+  mascot.src = '/mascot/smug.webp';
+  mascot.dataset.mood = 'smug';
+  mascot.alt = '';
+  poster.token++; // a drawing still under way must not come back
+  poster.file = null;
+  poster.source = null;
+  const canvas = $('#share-canvas');
+  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
 }
 
 async function connectWith(path, body) {
@@ -291,7 +341,7 @@ async function connectWith(path, body) {
   if (state.screen === 'loading') return;
   for (const b of buttons) b.setAttribute('disabled', '');
   state.notice = false;
-  state.data = null;
+  clearPersonal();
   show('loading');
   try {
     await post(path, body);
@@ -322,7 +372,7 @@ async function backToStart() {
     showError(error.code);
     return;
   }
-  state.data = null;
+  clearPersonal();
   show('landing');
 }
 
@@ -333,7 +383,7 @@ async function disconnect() {
   try {
     await post('/api/disconnect');
     dropInflight();
-    state.data = null;
+    clearPersonal();
     state.notice = true;
     await refreshStatus();
     $('#disconnect-dialog').close();
@@ -363,45 +413,84 @@ async function start() {
 
 // ---------------------------------------------------------------- share
 
-const poster = { file: null, token: 0 };
+const poster = { file: null, token: 0, story: false, /** @type {any} */ source: null };
 
-async function openShare() {
+async function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+
+/** What both kinds of card carry: whose name was crossed out, and whether the data is invented. */
+const cardChrome = () => ({
+  you: state.data.you || t().you,
+  gorilla: t().gorilla,
+  demo: state.data.mode === 'demo',
+  demoStamp: t().demoStamp,
+  tagline: t().tagline,
+  disclaimer: t().disclaimer,
+});
+
+function sharePinned() {
   const roast = currentRoast();
   if (!roast) return;
+  openShare(`HEVY PET: ${roast.text}`, async (canvas, current) => {
+    const [image, avatar] = await Promise.all([loadImage(`/mascot/${MOOD_FILE[roast.mood] ?? 'smug'}.webp`), loadImage('/mascot/avatar.png')]);
+    if (!current()) return;
+    drawPoster(canvas, {
+      ...cardChrome(),
+      text: roast.text,
+      metric: roast.metric,
+      image,
+      avatar,
+      windowNote: posterWindow(t(), state.data.metrics),
+    });
+  });
+}
+
+function sharePost(post) {
+  openShare(`HEVY PET: ${post.title || t().untitled}`, async (canvas, current) => {
+    const mood = MOOD_FILE[post.mood] ?? 'smug';
+    const [image, avatar] = await Promise.all([loadImage(`/mascot/${mood}.webp`), loadImage('/mascot/avatar.png')]);
+    if (!current()) return;
+    drawStolenPost(canvas, { ...cardChrome(), post, lang: state.lang, strings: t(), image, avatar });
+  });
+}
+
+/** @param {string} label @param {(canvas: any, current: () => boolean) => Promise<void>} draw */
+function openShare(label, draw) {
+  poster.source = draw;
+  poster.story = false;
+  $('#share-canvas').setAttribute('aria-label', label);
+  $('#share-dialog').showModal();
+  renderPoster();
+}
+
+async function renderPoster() {
   const token = ++poster.token;
+  const current = () => token === poster.token;
   poster.file = null;
   const canvas = $('#share-canvas');
   const download = $('#share-download');
   download.disabled = true;
   $('#share-native').hidden = true;
   $('#share-note').hidden = true;
-  canvas.setAttribute('aria-label', `HEVY PET: ${roast.text}`);
-  canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
-  $('#share-dialog').showModal();
+  $('#format-post').setAttribute('aria-pressed', String(!poster.story));
+  $('#format-story').setAttribute('aria-pressed', String(poster.story));
+  canvas.height = poster.story ? 1920 : 1350; // also clears the previous drawing
   try {
-    const image = new Image();
-    image.src = `/mascot/${MOOD_FILE[roast.mood] ?? 'smug'}.webp`;
-    await image.decode();
-    if (token !== poster.token) return;
-    drawPoster(canvas, {
-      text: roast.text,
-      metric: roast.metric,
-      image,
-      demo: state.data.mode === 'demo',
-      demoStamp: t().demoStamp,
-      tagline: t().tagline,
-      windowNote: posterWindow(t(), state.data.metrics),
-      disclaimer: t().disclaimer,
-    });
+    await poster.source(canvas, current);
+    if (!current()) return;
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('no blob');
-    if (token !== poster.token) return;
-    poster.file = new File([blob], 'hevy-pet.png', { type: 'image/png' });
+    if (!current()) return;
+    poster.file = new File([blob], poster.story ? 'hevy-pet-story.png' : 'hevy-pet.png', { type: 'image/png' });
     download.disabled = false;
     // Built ahead of time so the share call happens directly inside the click.
     $('#share-native').hidden = !navigator.canShare?.({ files: [poster.file] });
   } catch {
-    showShareNote(t().drawFailed);
+    if (current()) showShareNote(t().drawFailed);
   }
 }
 
@@ -459,7 +548,11 @@ $('#lang-toggle').addEventListener('click', () => {
   }
 });
 
-$('#share-open').addEventListener('click', openShare);
+$('#share-open').addEventListener('click', sharePinned);
+$('#nav-share').addEventListener('click', () => (feedPosts().length ? sharePost(feedPosts()[0]) : sharePinned()));
+$('#format-post').addEventListener('click', () => { poster.story = false; renderPoster(); });
+$('#format-story').addEventListener('click', () => { poster.story = true; renderPoster(); });
+$('#feed-refresh').addEventListener('click', () => loadRoasts({ focus: false, keepId: currentRoast()?.id ?? 'none' }));
 $('#share-download').addEventListener('click', downloadPoster);
 $('#share-native').addEventListener('click', sharePoster);
 $('#share-close').addEventListener('click', () => $('#share-dialog').close());

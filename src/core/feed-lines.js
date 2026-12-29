@@ -1,0 +1,307 @@
+/**
+ * The gorilla stole the account and posts the user's workouts as his own.
+ * The joke is always on him. A line may state a data fact only if its `when` proves it.
+ * Never about the person's body, health, food, age or gender; never "train more".
+ */
+
+/** @typedef {import('./feed.js').Facts} Facts */
+/** @typedef {string | ((f: Facts) => string)} Line */
+/** @typedef {'smug'|'proud'|'shocked'|'confused'|'celebrating'|'flex'} Mood */
+
+const n = {
+  en: (x) => x.toLocaleString('en-US'),
+  es: (x) => x.toLocaleString('es-AR'),
+};
+
+/**
+ * @param {string} family condition group, so neighbouring posts do not repeat the same kind of joke
+ * @param {number} priority
+ * @param {(f: Facts) => boolean} when
+ * @param {[Mood, Line, Line][]} lines
+ */
+const group = (family, priority, when, lines) => lines.map(([mood, en, es], i) => ({
+  id: `${family}-${i + 1}`, family, priority, when, mood, en, es,
+}));
+
+export const COMMENTS = [
+  ...group('night', 9, (f) => f.hour < 5, [
+    ['confused', (f) => `${f.clock}. I checked the clock twice. Then I posted anyway.`,
+      (f) => `${f.clock}. Miré el reloj dos veces. Posteé igual.`],
+    ['smug', (f) => `Posting a ${f.clock} session so you know I'm built different. Mostly nocturnal, but different.`,
+      (f) => `Subo un entreno de las ${f.clock} para que sepan que soy distinto. Nocturno, más que nada, pero distinto.`],
+  ]),
+  ...group('early', 7, (f) => f.hour >= 5 && f.hour < 7, [
+    ['proud', (f) => `${f.clock}. I had never seen that number before. I'm told it's real.`,
+      (f) => `${f.clock}. Nunca había visto ese número. Me dicen que existe.`],
+    ['smug', (f) => `Started at ${f.clock}. My morning routine is simple: wake up, take credit.`,
+      (f) => `Arranqué ${f.clock}. Mi rutina matutina es simple: me despierto y me llevo el crédito.`],
+  ]),
+  ...group('late', 7, (f) => f.hour >= 22, [
+    ['smug', (f) => `${f.clock} start. Prime time. My audience of one was thrilled. The one is you.`,
+      (f) => `Arranque ${f.clock}. Horario estelar. Mi público de uno quedó encantado. El uno sos vos.`],
+    ['shocked', (f) => `${f.clock}?? Who let me train at this hour. Nobody supervises this account.`,
+      (f) => `¿¿${f.clock}?? Quién me dejó entrenar a esta hora. Nadie supervisa esta cuenta.`],
+  ]),
+  ...group('short', 8, (f) => f.dur !== null && f.dur <= 25, [
+    ['smug', (f) => `${f.dur} minutes. In and out. A heist, basically. I know about those.`,
+      (f) => `${f.dur} minutos. Entrar y salir. Un robo, básicamente. De eso sé.`],
+    ['proud', (f) => `${f.dur}-minute masterclass. The full course is also ${f.dur} minutes.`,
+      (f) => `Masterclass de ${f.dur} minutos. El curso completo también dura ${f.dur} minutos.`],
+  ]),
+  ...group('long', 8, (f) => f.dur !== null && f.dur >= 120, [
+    ['shocked', (f) => `${f.dur} minutes. I moved in. I get mail there now.`,
+      (f) => `${f.dur} minutos. Me mudé. Ya me llegan las cartas ahí.`],
+    ['flex', (f) => `${f.dur} minutes in there. Staff asked if I was "okay". I said I'm CONTENT.`,
+      (f) => `${f.dur} minutos ahí adentro. Me preguntaron si estaba "bien". Les dije que estoy creando CONTENIDO.`],
+  ]),
+  ...group('wrongClock', 9, (f) => f.wrongClock, [
+    ['confused', (f) => `Called it "${f.title}". It was ${f.clock}. I don't own a clock. I own this account now.`,
+      (f) => `Le puse "${f.title}". Eran las ${f.clock}. No tengo reloj. Tengo esta cuenta.`],
+    ['smug', (f) => `"${f.title}", ${f.clock}. I haven't set the clock since I stole it.`,
+      (f) => `"${f.title}", ${f.clock}. No pongo en hora el reloj desde que me lo robé.`],
+  ]),
+  ...group('defaultTitle', 4, (f) => f.defaultTitle, [
+    ['confused', (f) => `Titled it "${f.title}". My caption team (me) took the day off.`,
+      (f) => `Le puse "${f.title}". Mi equipo creativo (yo) se tomó el día.`],
+    ['smug', (f) => `"${f.title}." Left the default name on. True stars don't need branding.`,
+      (f) => `"${f.title}". Dejé el nombre automático. Las estrellas de verdad no necesitan marca.`],
+  ]),
+  ...group('onlyOne', 6, (f) => f.exerciseCount === 1 && f.topSets === f.sets && f.sets >= 2, [
+    ['proud', (f) => `${f.sets} sets of ${f.topTitle} and nothing else. It's called having a personality.`,
+      (f) => `${f.sets} series de ${f.topTitle} y nada más. Se llama tener personalidad.`],
+    ['smug', (f) => `The program: ${f.topTitle}. That was the whole program.`,
+      (f) => `El programa: ${f.topTitle}. Ese era todo el programa.`],
+  ]),
+  ...group('dominant', 6, (f) => f.dominant, [
+    ['flex', (f) => `${f.topSets} of ${f.sets} sets were ${f.topTitle}. The other exercises were just there as witnesses.`,
+      (f) => `${f.topSets} de ${f.sets} series fueron ${f.topTitle}. Los otros ejercicios vinieron de testigos.`],
+    ['smug', (f) => `Me and ${f.topTitle}: ${f.topSets} sets. We're not putting a label on it.`,
+      (f) => `${f.topTitle} y yo: ${f.topSets} series. Todavía no le ponemos un nombre a lo nuestro.`],
+    ['proud', (f) => `This post is sponsored by ${f.topTitle}. ${f.topTitle} has not been informed.`,
+      (f) => `Este posteo lo auspicia ${f.topTitle}. ${f.topTitle} todavía no sabe.`],
+  ]),
+  ...group('up', 8, (f) => f.compare !== null && f.compare.delta > 0, [
+    ['celebrating', (f) => `${f.compare.title}: +${n.en(f.compare.delta)} kg of volume vs last time. I'd like to thank me.`,
+      (f) => `${f.compare.title}: +${n.es(f.compare.delta)} kg de volumen contra la última vez. Quiero agradecerme.`],
+    ['flex', (f) => `Up ${n.en(f.compare.delta)} kg on ${f.compare.title}. I've been practising my acceptance speech. It's about me.`,
+      (f) => `Subí ${n.es(f.compare.delta)} kg en ${f.compare.title}. Estuve ensayando el discurso. Habla de mí.`],
+  ]),
+  ...group('down', 7, (f) => f.compare !== null && f.compare.delta < 0, [
+    ['smug', (f) => `${f.compare.title} volume down ${n.en(-f.compare.delta)} kg from last time. Deliberate. Mysterious. Art.`,
+      (f) => `${f.compare.title}: ${n.es(-f.compare.delta)} kg menos de volumen que la última vez. A propósito. Misterio. Arte.`],
+    ['confused', (f) => `${n.en(-f.compare.delta)} kg less ${f.compare.title} than last time. I was busy checking my likes.`,
+      (f) => `${n.es(-f.compare.delta)} kg menos de ${f.compare.title} que la otra vez. Estaba ocupado mirando mis likes.`],
+  ]),
+  ...group('identical', 8, (f) => f.compare !== null && f.compare.delta === 0, [
+    ['smug', (f) => `${f.compare.title}: ${n.en(f.compare.today)} kg of volume. Last time: ${n.en(f.compare.today)} kg. I call it brand consistency.`,
+      (f) => `${f.compare.title}: ${n.es(f.compare.today)} kg de volumen. La vez pasada: ${n.es(f.compare.today)} kg. Coherencia de marca.`],
+    ['confused', (f) => `Same ${f.compare.title} volume as last time, to the kilo. Either discipline or I reposted.`,
+      (f) => `El mismo volumen de ${f.compare.title} que la otra vez, al kilo. O es disciplina o reposteé.`],
+    ['shocked', (f) => `${f.compare.title}: identical volume to last time. The simulation is reusing my content.`,
+      (f) => `${f.compare.title}: volumen calcado al de la vez pasada. La simulación me está reciclando el contenido.`],
+  ]),
+  ...group('gap', 10, (f) => f.longestGap, [
+    ['celebrating', (f) => `I'M BACK. ${f.daysOff} days off. My longest break in 90 days. There were rumours. I started them.`,
+      (f) => `VOLVÍ. ${f.daysOff} días libres. Mi pausa más larga en 90 días. Hubo rumores. Los empecé yo.`],
+    ['proud', (f) => `${f.daysOff} days off the feed, my record for these 90 days. No, I will not be taking questions.`,
+      (f) => `${f.daysOff} días sin postear, mi récord de estos 90 días. No, no voy a responder preguntas.`],
+  ]),
+  ...group('comeback', 6, (f) => f.daysOff !== null && f.daysOff >= 7, [
+    ['smug', (f) => `${f.daysOff} days without a post. Apologies to both of my fans.`,
+      (f) => `${f.daysOff} días sin postear. Mil disculpas a mis dos fans.`],
+  ]),
+  ...group('sameDay', 9, (f) => f.sameDay, [
+    ['shocked', 'Another workout, same day. I\'m calling the earlier one the pilot.',
+      'Otro entreno el mismo día. Al anterior ya le digo el piloto.'],
+  ]),
+  ...group('sameDaySecond', 9, (f) => f.secondOfDay, [
+    ['flex', 'Second post of the day. The algorithm fears me.', 'Segundo posteo del día. El algoritmo me tiene miedo.'],
+  ]),
+  ...group('mostSets', 9, (f) => f.mostSets, [
+    ['celebrating', (f) => `${f.sets} sets. My most in 90 days. I'm accepting flowers and admin rights.`,
+      (f) => `${f.sets} series. Mi máximo en 90 días. Acepto flores y permisos de administrador.`],
+    ['flex', (f) => `Record: ${f.sets} sets in one session, best in 90 days. I counted them all after you did them.`,
+      (f) => `Récord: ${f.sets} series en una sesión, lo más en 90 días. Las conté todas después de que las hiciste.`],
+  ]),
+  ...group('longest', 8, (f) => f.longestSession, [
+    ['proud', (f) => `${f.dur} minutes, my longest in 90 days. Director's cut.`,
+      (f) => `${f.dur} minutos, mi sesión más larga en 90 días. Versión del director.`],
+  ]),
+  ...group('shortest', 8, (f) => f.shortestSession, [
+    ['smug', (f) => `${f.dur} minutes, my shortest in 90 days. Trimmed for the algorithm.`,
+      (f) => `${f.dur} minutos, mi sesión más corta en 90 días. Editada para el algoritmo.`],
+  ]),
+  ...group('newExercise', 7, (f) => f.newExercise !== null, [
+    ['celebrating', (f) => `Debuting ${f.newExercise}: first time in my last 90 days of posts. You're welcome, ${f.newExercise}.`,
+      (f) => `Estreno ${f.newExercise}: primera vez en mis últimos 90 días de posteos. De nada, ${f.newExercise}.`],
+    ['confused', (f) => `${f.newExercise}: first time it shows up in my last 90 days of posts. I pressed buttons until something happened.`,
+      (f) => `${f.newExercise}: es la primera vez que aparece en mis últimos 90 días de posteos. Toqué botones hasta que pasó algo.`],
+  ]),
+  ...group('repeatTitle', 5, (f) => f.titleCount >= 3, [
+    ['smug', (f) => `"${f.title}" appears ${f.titleCount} times in my last 90 days. It's not a rut, it's a franchise.`,
+      (f) => `"${f.title}" aparece ${f.titleCount} veces en mis últimos 90 días. No es rutina, es una saga.`],
+    ['proud', (f) => `Another "${f.title}". One of ${f.titleCount} in 90 days. Critics say the sequels are weaker. Critics are blocked.`,
+      (f) => `Otro "${f.title}". Uno de ${f.titleCount} en 90 días. Los críticos dicen que las secuelas aflojan. Críticos bloqueados.`],
+    ['flex', (f) => `${f.titleCount} posts named "${f.title}". At this point it's my catchphrase.`,
+      (f) => `${f.titleCount} posteos llamados "${f.title}". A esta altura es mi frase de cabecera.`],
+  ]),
+  ...group('failure', 5, (f) => f.failureSets >= 1, [
+    ['proud', (f) => `${f.failureSets === 1 ? 'One set' : `${f.failureSets} sets`} to failure. I don't know that word. I had it read to me.`,
+      (f) => `${f.failureSets === 1 ? 'Una serie' : `${f.failureSets} series`} al fallo. No conozco esa palabra. Me la leyeron.`],
+    ['shocked', 'Went to failure. It was not there. I left it a note.', 'Fui al fallo. No estaba. Le dejé una notita.'],
+  ]),
+  ...group('drop', 5, (f) => f.dropSets >= 1, [
+    ['confused', 'A drop set? I searched the whole floor. Nothing. Someone is lying.',
+      '¿Un drop set? Revisé todo el piso. Nada. Acá alguien miente.'],
+    ['smug', (f) => `${f.dropSets === 1 ? 'A drop set' : 'Drop sets'} in there. In the trade we call that a plot twist. My trade is posting.`,
+      (f) => `${f.dropSets === 1 ? 'Hay un drop set' : 'Hay drop sets'}. En el rubro le decimos giro en la trama. Mi rubro es postear.`],
+  ]),
+  ...group('superset', 4, (f) => f.superset, [
+    ['flex', 'Supersets. Because one exercise at a time is for people without a content schedule.',
+      'Superseries. Hacer un ejercicio por vez es para gente sin calendario de contenido.'],
+    ['smug', 'A superset. I don\'t know what\'s super about it. Me, probably.',
+      'Una superserie. No sé qué tiene de súper. Debo ser yo.'],
+  ]),
+  ...group('described', 3, (f) => f.described, [
+    ['confused', 'This one has a description. Haven\'t read it. Very proud of what I wrote.',
+      'Este tiene descripción. No la leí. Estoy muy orgulloso de lo que escribí.'],
+  ]),
+  ...group('volume', 3, (f) => f.volume !== null && f.volume >= 500, [
+    ['flex', (f) => `${n.en(f.volume)} kg moved. By "us". By which I mean me, the account holder.`,
+      (f) => `${n.es(f.volume)} kg movidos. Por "nosotros". O sea yo, el titular de la cuenta.`],
+    ['proud', (f) => `${n.en(f.volume)} kg of volume. I held the phone for all of it.`,
+      (f) => `${n.es(f.volume)} kg de volumen. Yo sostuve el teléfono todo el tiempo.`],
+    ['celebrating', (f) => `${n.en(f.volume)} kg. Sponsors, my DMs are open. They are your DMs.`,
+      (f) => `${n.es(f.volume)} kg. Sponsors, tengo los mensajes abiertos. Son tus mensajes.`],
+    ['smug', (f) => `Humbled to announce I lifted ${n.en(f.volume)} kg. Humbled is a word I found.`,
+      (f) => `Con mucha humildad anuncio que levanté ${n.es(f.volume)} kg. "Humildad" es una palabra que encontré.`],
+    ['shocked', (f) => `${n.en(f.volume)} kg?? I only agreed to hold the phone.`,
+      (f) => `¿¿${n.es(f.volume)} kg?? Yo solo quedé en sostener el teléfono.`],
+  ]),
+  ...group('sets', 2, (f) => f.sets >= 2, [
+    ['smug', (f) => `${f.sets} sets. I felt every single one in MY arms. Emotionally.`,
+      (f) => `${f.sets} series. Las sentí todas en MIS brazos. Emocionalmente.`],
+    ['proud', (f) => `${f.sets} sets, zero excuses, one stolen password.`,
+      (f) => `${f.sets} series, cero excusas, una contraseña robada.`],
+    ['flex', (f) => `${f.sets} sets. Each one gets a chapter in my memoir. You're in the acknowledgements. Maybe.`,
+      (f) => `${f.sets} series. Cada una va a tener su capítulo en mis memorias. Capaz te pongo en los agradecimientos.`],
+  ]),
+  ...group('reps', 2, (f) => f.reps >= 30, [
+    ['celebrating', (f) => `${n.en(f.reps)} reps. I counted out loud. I lost my place early and trusted your log.`,
+      (f) => `${n.es(f.reps)} repeticiones. Las conté en voz alta. Me perdí enseguida y le creí a tu registro.`],
+    ['smug', (f) => `${n.en(f.reps)} reps, and people ask what I do all day. THIS. I post this.`,
+      (f) => `${n.es(f.reps)} repeticiones, y preguntan qué hago todo el día. ESTO. Subo esto.`],
+  ]),
+  // No data claims at all, so these are always safe.
+  ...group('any', 1, () => true, [
+    ['proud', 'Nailed it. From the sofa.', 'Me salió perfecto. Desde el sillón.'],
+    ['smug', 'People keep asking for my routine. I keep asking for yours.', 'Me piden la rutina todo el tiempo. Yo te la pido a vos.'],
+    ['flex', 'Filmed the whole thing with the lens cap on. Raw, honest cinema.', 'Filmé todo con la tapa puesta. Cine crudo y honesto.'],
+    ['confused', 'I don\'t remember doing this one, which is how you know I gave it everything.',
+      'No me acuerdo de haber hecho este, así se nota que lo di todo.'],
+    ['celebrating', 'Another one for the highlight reel. The reel is just me.', 'Otro para el compilado de mejores momentos. El compilado soy yo.'],
+    ['smug', 'I\'d share my secret, but it\'s your login.', 'Les contaría mi secreto, pero es tu usuario.'],
+    ['proud', 'I\'ve reread this post four times. Cried at two.', 'Releí este posteo cuatro veces. En dos lloré.'],
+    ['shocked', 'Can\'t believe I did that. Neither can the security team.', 'No puedo creer que hice eso. El equipo de seguridad tampoco.'],
+    ['flex', 'Hard work beats talent. Borrowed work beats both.', 'El esfuerzo le gana al talento. El esfuerzo ajeno les gana a los dos.'],
+    ['smug', 'New post. Same legend. Different password.', 'Posteo nuevo. La misma leyenda. Otra contraseña.'],
+    ['celebrating', 'Couldn\'t have done it without my biggest supporter: the person who did it.',
+      'No lo hubiera logrado sin mi mayor apoyo: la persona que lo hizo.'],
+    ['confused', 'Do I tag the gym? What is a gym? Tagging it anyway.', '¿Etiqueto al gimnasio? ¿Qué es un gimnasio? Lo etiqueto igual.'],
+    ['proud', 'Let the record show I did nothing wrong. The record is also mine now.',
+      'Que conste en actas que no hice nada malo. Las actas ahora también son mías.'],
+    ['smug', 'Comment "BEAST" if you agree. I already did, from your account.', 'Comenten "BESTIA" si están de acuerdo. Yo ya comenté, desde tu cuenta.'],
+  ]),
+];
+
+/** What the user always wants to say. His comebacks escalate with each post that offers the chip. */
+export const CORE_REPLIES = [
+  {
+    key: 'was-me',
+    you: { en: 'That was me', es: 'Eso lo hice yo' },
+    him: [
+      { en: 'And you did great as my stunt double.', es: 'Y estuviste muy bien como mi doble de riesgo.' },
+      { en: 'Cute theory. Where\'s your gorilla suit?', es: 'Linda teoría. ¿Y tu traje de gorila?' },
+      { en: 'If it was you, why is it on MY profile. Think about it.', es: 'Si fuiste vos, ¿por qué está en MI perfil? Pensalo.' },
+      { en: 'My lawyer says it was me. My lawyer is also me.', es: 'Mi abogado dice que fui yo. Mi abogado también soy yo.' },
+      { en: 'At this point I believe you believe that, and I support your journey.', es: 'A esta altura creo que vos lo creés, y acompaño tu proceso.' },
+    ],
+  },
+  {
+    key: 'delete',
+    you: { en: 'Delete this', es: 'Borrá esto' },
+    him: [
+      { en: 'Done. I deleted your comment in my heart.', es: 'Listo. Borré tu comentario en mi corazón.' },
+      { en: 'Can\'t. It\'s performing.', es: 'No puedo. Está rindiendo.' },
+      { en: 'Delete HISTORY? In this economy?', es: '¿Borrar HISTORIA? ¿Con cómo está la cosa?' },
+      { en: 'I pressed delete and it posted twice. Spiritually.', es: 'Apreté borrar y se publicó dos veces. Espiritualmente.' },
+      { en: 'I\'ve pinned it. I\'ve framed it. I\'ve told my mother.', es: 'Lo fijé. Lo enmarqué. Se lo conté a mi mamá.' },
+    ],
+  },
+  {
+    key: 'give-back',
+    you: { en: 'Give me my account back', es: 'Devolveme la cuenta' },
+    him: [
+      { en: 'Back? Bold word. Did you ever really have it?', es: '¿Devolver? Qué palabra fuerte. ¿Alguna vez fue realmente tuya?' },
+      { en: 'You can have it on weekends. Which weekends: unclear.', es: 'Te la presto los fines de semana. Cuáles: a confirmar.' },
+      { en: 'I changed the password to something you\'ll never guess. Me neither.', es: 'Puse una contraseña que jamás vas a adivinar. Yo tampoco.' },
+      { en: 'I\'d love to, but we have a brand now.', es: 'Me encantaría, pero ahora somos una marca.' },
+      { en: 'Fine. You can be my intern. Unpaid. You already started.', es: 'Bueno. Podés ser mi pasante. Sin sueldo. Ya arrancaste.' },
+    ],
+  },
+  {
+    key: 'proof',
+    you: { en: 'Pics or it didn\'t happen', es: 'Sin foto no vale' },
+    him: [
+      { en: 'I took one. It\'s my thumb. A powerful thumb.', es: 'Saqué una. Salió mi pulgar. Un pulgar poderoso.' },
+      { en: 'The log is the proof. You should know, you typed it.', es: 'El registro es la prueba. Deberías saberlo, lo cargaste vos.' },
+      { en: 'My camera only does selfies and I was too majestic to fit.', es: 'Mi cámara solo saca selfies y yo era demasiado majestuoso para entrar.' },
+      { en: 'Witnesses exist. They\'re plushies, but they exist.', es: 'Testigos hay. Son peluches, pero hay.' },
+      { en: 'You want proof? From a GORILLA? With a PHONE? Think.', es: '¿Querés pruebas? ¿De un GORILA? ¿Con un TELÉFONO? Pensalo.' },
+    ],
+  },
+  {
+    key: 'who',
+    you: { en: 'Who are you even?', es: '¿Y vos quién sos?' },
+    him: [
+      { en: 'Your favourite creator. You follow me now. I checked the box.', es: 'Tu creador de contenido favorito. Ya me seguís. Tildé la casilla.' },
+      { en: 'The talent. You\'re the... logistics.', es: 'El talento. Vos sos la... logística.' },
+      { en: 'Wow. After everything you\'ve done for me.', es: 'Uh. Después de todo lo que hiciste por mí.' },
+      { en: 'It says it right there on the post. Read your own account.', es: 'Lo dice ahí en el posteo. Leé tu propia cuenta.' },
+      { en: 'I\'m you, but with a better publicist.', es: 'Soy vos, pero con mejor representante.' },
+    ],
+  },
+];
+
+/** Chips that only make sense for this kind of workout. */
+export const CONTEXT_REPLIES = [
+  ['night', (f) => f.hour < 5, 'Why were we awake?', '¿Qué hacíamos despiertos?',
+    'We? YOU were training. I was making content about it.', '¿Hacíamos? VOS entrenabas. Yo hacía contenido sobre eso.'],
+  ['early', (f) => f.hour >= 5 && f.hour < 7, 'I had to set an alarm for that', 'Puse alarma para eso',
+    'And I ignored it beautifully.', 'Y yo la ignoré con mucha clase.'],
+  ['late', (f) => f.hour >= 22, 'Go to bed', 'Andá a dormir',
+    'Can\'t. The comments need me. There\'s one. It\'s yours.', 'No puedo. Los comentarios me necesitan. Hay uno. Es el tuyo.'],
+  ['short', (f) => f.dur !== null && f.dur <= 25, 'Short but it counts', 'Cortito pero vale',
+    'That\'s going on my merch.', 'Eso va a mi merch.'],
+  ['long', (f) => f.dur !== null && f.dur >= 120, 'I was there the whole time', 'Estuve todo el rato ahí',
+    'Great. So you can confirm I was amazing for all of it.', 'Perfecto. Entonces podés confirmar que estuve increíble todo el rato.'],
+  ['title', (f) => f.defaultTitle, 'At least name it', 'Ponele un nombre, al menos',
+    'Named it. "Untitled Masterpiece (Mine)".', 'Listo: "Obra maestra sin título (mía)".'],
+  ['dominant', (f) => f.dominant || (f.exerciseCount === 1 && f.topSets === f.sets), 'I just like that exercise', 'Me gusta ese ejercicio, nada más',
+    'WE like it. I\'ve already told the followers it\'s our thing.', 'NOS gusta. Ya le conté a los seguidores que es lo nuestro.'],
+  ['up', (f) => f.compare !== null && f.compare.delta > 0, 'I earned that extra volume', 'El volumen extra me lo gané',
+    'Agreed. I\'ve accepted it on your behalf.', 'De acuerdo. Ya lo recibí en tu nombre.'],
+  ['down', (f) => f.compare !== null && f.compare.delta < 0, 'Don\'t bring up the volume', 'Del volumen no se habla',
+    'Too late, I made a chart. It\'s a crayon.', 'Tarde, hice un gráfico. Es con crayón.'],
+  ['same', (f) => f.compare !== null && f.compare.delta === 0, 'Same volume as last time. So?', 'Mismo volumen que la otra vez. ¿Y?',
+    'I call it reposting. We\'re both right.', 'Yo le digo repostear. Los dos tenemos razón.'],
+  ['gap', (f) => f.daysOff !== null && f.daysOff >= 7, 'I can take days off', 'Puedo tomarme días',
+    'Obviously. I took them with you. Loved it.', 'Obvio. Me los tomé con vos. Me encantó.'],
+  ['failure', (f) => f.failureSets >= 1, 'That set to failure was MINE', 'La serie al fallo fue MÍA',
+    'You can keep the set. I keep the post.', 'Quedate con la serie. Yo me quedo con el posteo.'],
+].map(([id, when, youEn, youEs, himEn, himEs]) => ({
+  id: /** @type {string} */ (id),
+  when: /** @type {(f: Facts) => boolean} */ (when),
+  you: { en: /** @type {string} */ (youEn), es: /** @type {string} */ (youEs) },
+  him: { en: /** @type {string} */ (himEn), es: /** @type {string} */ (himEs) },
+}));

@@ -1,4 +1,5 @@
-// Synthetic demo data. Nothing here comes from a real account. Deterministic for a given `now`.
+// Synthetic demo data. Nothing here comes from a real account. Deterministic for a given `now` and time zone.
+import { formatterFor, localParts } from './analyze.js';
 
 const DAY = 86400000;
 
@@ -36,9 +37,15 @@ function lifts(weight, count, last = 'normal') {
   return sets;
 }
 
-/** Workout `daysAgo` before `now`, at a fixed UTC hour, never in the future. */
-function workout(now, n, daysAgo, hour, minutes, title, exercises, description = null) {
-  const start = Math.floor(now / DAY) * DAY - daysAgo * DAY + hour * 3600000;
+/** UTC instant of a wall clock hour in the viewer's time zone, `daysAgo` local days before `now`. */
+function localStart(fmt, now, daysAgo, hour, minute) {
+  const guess = (localParts(fmt, now).day - daysAgo) * DAY + hour * 3600000 + minute * 60000;
+  const seen = localParts(fmt, guess);
+  return guess - (seen.day * DAY + seen.hour * 3600000 + seen.minute * 60000 - guess);
+}
+
+/** Workout `daysAgo` before `now`. Always at least two days back, so never in the future in any zone. */
+function workout(start, n, minutes, title, exercises, description = null) {
   const iso = (ms) => new Date(ms).toISOString();
   return {
     id: `demo-workout-${n}`, title, routine_id: null, description,
@@ -47,65 +54,64 @@ function workout(now, n, daysAgo, hour, minutes, title, exercises, description =
   };
 }
 
-function regular(now) {
-  const today = Math.floor(now / DAY);
-  const sinceMonday = (today + 3) % 7 || 7; // most recent Monday strictly in the past
+/** Exercises in order, numbered. Each is [templateId, sets, extra?]. */
+const session = (...list) => list.map(([id, sets, extra], i) => exercise(i, id, sets, extra));
+
+const chest = (bench, extra = []) => session(
+  ['demo-bench', lifts(bench, 4, 'failure')], ['demo-incline', lifts(30, 3)], ['demo-fly', lifts(55, 3, 'dropset')], ...extra,
+);
+const pull = (row) => session(['demo-row', lifts(row, 3)], ['demo-pulldown', lifts(45, 3)], ['demo-curl', lifts(14, 3)]);
+
+function regular(now, fmt) {
   const list = [];
   let n = 0;
-  const add = (daysAgo, hour, minutes, title, exercises, description) =>
-    list.push(workout(now, ++n, daysAgo, hour, minutes, title, exercises, description));
+  const add = (daysAgo, hour, minute, minutes, title, exercises, description) =>
+    list.push(workout(localStart(fmt, now, daysAgo, hour, minute), ++n, minutes, title, exercises, description));
 
-  for (let week = 0; week < 12; week++) {
-    const monday = sinceMonday + week * 7;
-    add(monday, 18, 74, 'Chest Day', [
-      exercise(0, 'demo-bench', lifts(80, 4, 'failure')),
-      exercise(1, 'demo-incline', lifts(30, 3)),
-      exercise(2, 'demo-fly', lifts(55, 3, 'dropset')),
-      exercise(3, 'demo-curl', lifts(14, 3), { superset_id: 0 }),
-      exercise(4, 'demo-pushdown', lifts(25, 3), { superset_id: 0 }),
-    ]);
-    if (week % 2 === 0 && monday >= 3) {
-      add(monday - 2, week % 4 === 0 ? 6 : 20, 48, 'Morning workout', [
-        exercise(0, 'demo-bench', lifts(70, 3)),
-        exercise(1, 'demo-curl', lifts(16, 4, 'failure')),
-        exercise(2, week % 4 === 0 ? 'demo-row' : 'demo-pulldown', lifts(45, 3)),
-      ]);
-    }
-    if (week % 3 === 0 && monday >= 5) {
-      add(monday - 4, 19, 55, 'Arms (again)', [
-        exercise(0, 'demo-curl', lifts(16, 5, 'dropset')),
-        exercise(1, 'demo-gorilla', lifts(20, 3, 'failure'), week === 3 ? { notes: 'Ooga. Felt strong. (demo note)' } : {}),
-        exercise(2, 'demo-assisted', [set(0, 'normal', 30, 8), set(1, 'normal', 30, 6, { rpe: 9.5 })]),
-      ]);
-    }
+  // The ten newest posts, each one a different story.
+  add(2, 19, 10, 82, 'Chest Day', chest(85, [
+    ['demo-curl', lifts(14, 3), { superset_id: 0 }], ['demo-pushdown', lifts(25, 3), { superset_id: 0 }],
+  ]));
+  add(4, 3, 12, 18, 'Curls. Only curls.', session(['demo-curl', lifts(12, 5, 'dropset')]));
+  add(6, 23, 5, 154, 'Late Night Chest (the sequel)', chest(80, [['demo-lateral', lifts(8, 3)]]), 'Synthetic demo workout.');
+  add(8, 18, 40, 44, 'Morning workout', pull(50));
+  add(9, 6, 5, 27, 'Before the alarm', session(['demo-lateral', lifts(8, 4)], ['demo-plank', [set(0, 'normal', null, null, { duration_seconds: 45 })]]));
+  add(11, 7, 30, 51, 'Leg Day (finally)', session(['demo-squat', lifts(60, 4)], ['demo-plank', [set(0, 'normal', null, null, { duration_seconds: 60 })]]));
+  add(11, 19, 45, 39, 'Arms (again)', session(
+    ['demo-curl', lifts(16, 6, 'failure')], ['demo-gorilla', lifts(20, 2), { notes: 'Ooga. Felt strong. (demo note)' }],
+    ['demo-assisted', [set(0, 'normal', 30, 8, { rpe: 9 })]],
+  ));
+  // A twelve day break before this one: the longest in the window.
+  add(14, 17, 0, 66, 'We are so back', chest(70, [['demo-treadmill', [set(0, 'normal', null, null, { distance_meters: 900, duration_seconds: 480 })]]]));
+  add(27, 18, 0, 74, 'Chest Day', chest(80));
+  add(30, 12, 15, 58, 'Back and that', pull(47));
+
+  // Older history, every five days back to the start of the window: what the newer posts are compared with.
+  for (let daysAgo = 35, i = 0; daysAgo <= 85; daysAgo += 5, i++) {
+    if (i % 2) add(daysAgo, 18, 0, 55, 'Pull Day', pull(45));
+    else add(daysAgo, 18, 0, 74, 'Chest Day', chest(80, [['demo-curl', lifts(14, 3)]]));
   }
-  add(sinceMonday + 16, 23, 191, 'Late Night Chest (the sequel)', [
-    exercise(0, 'demo-bench', lifts(85, 6, 'failure')),
-    exercise(1, 'demo-lateral', lifts(8, 3)),
-    exercise(2, 'demo-treadmill', [set(0, 'normal', null, null, { distance_meters: 900, duration_seconds: 480 })]),
-  ], 'Synthetic demo workout.');
-  add(sinceMonday + 30, 12, 35, 'Leg Day (finally)', [
-    exercise(0, 'demo-squat', lifts(60, 3)),
-    exercise(1, 'demo-plank', [set(0, 'normal', null, null, { duration_seconds: 45 })]),
-  ]);
-  add(130, 18, 60, 'Chest Day', [exercise(0, 'demo-bench', lifts(75, 3))]);
+  add(130, 18, 0, 60, 'Chest Day', session(['demo-bench', lifts(75, 3)]));
   return list.sort((a, b) => b.start_time.localeCompare(a.start_time));
 }
 
-function fresh(now) {
+function fresh(now, fmt) {
+  const at = (daysAgo, hour) => localStart(fmt, now, daysAgo, hour, 0);
   return [
-    workout(now, 1, 2, 18, 41, 'Morning workout', [exercise(0, 'demo-bench', lifts(40, 3)), exercise(1, 'demo-curl', lifts(8, 2))]),
-    workout(now, 2, 6, 19, 33, 'First day!', [exercise(0, 'demo-row', lifts(35, 3))]),
+    workout(at(2, 18), 1, 41, 'Morning workout', [exercise(0, 'demo-bench', lifts(40, 3)), exercise(1, 'demo-curl', lifts(8, 2))]),
+    workout(at(6, 19), 2, 33, 'First day!', [exercise(0, 'demo-row', lifts(35, 3))]),
   ];
 }
 
 /**
  * @param {'regular'|'new'|'empty'} [scenario]
  * @param {Date|number} [now]
+ * @param {string} [timeZone] the viewer's, so the demo's small hours are small hours for them
  */
-export function demoData(scenario = 'regular', now = Date.now()) {
+export function demoData(scenario = 'regular', now = Date.now(), timeZone = 'UTC') {
   const at = new Date(now).getTime();
-  const workouts = scenario === 'empty' ? [] : scenario === 'new' ? fresh(at) : regular(at);
+  const fmt = formatterFor(timeZone);
+  const workouts = scenario === 'empty' ? [] : scenario === 'new' ? fresh(at, fmt) : regular(at, fmt);
   return {
     workouts,
     templates: structuredClone(TEMPLATES),

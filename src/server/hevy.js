@@ -172,8 +172,8 @@ export function createHevyClient(config, sessions) {
   }
 
   /** Raw data for a connected session; concurrent callers share one upstream read. */
-  async function getData(session) {
-    if (session.mode === 'demo') return demoData(session.scenario, config.now());
+  async function getData(session, timeZone) {
+    if (session.mode === 'demo') return demoData(session.scenario, config.now(), timeZone);
     if (!session.mode) throw goneError(session);
     if (session.cache && config.now() < session.cache.expiresAt) return session.cache.data;
     const generation = session.generation;

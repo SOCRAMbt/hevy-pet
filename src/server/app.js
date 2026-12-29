@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { analyze } from '../core/analyze.js';
+import { buildFeed } from '../core/feed.js';
 import { pickRoasts } from '../core/humor.js';
 import { resolveConfig } from './config.js';
 import { AppError } from './errors.js';
@@ -176,10 +177,19 @@ export function createApp(input = {}) {
       const lang = q.get('lang') === 'es' ? 'es' : 'en';
       const seen = (q.get('seen') || '').split(',').filter((id) => id && id.length <= 64).slice(0, 200);
       const mode = session.mode;
-      const data = await hevy.getData(session);
+      const timeZone = (q.get('tz') || 'UTC').slice(0, 64);
+      const data = await hevy.getData(session, timeZone);
       if (session.destroyed) throw new AppError('not_connected');
-      const metrics = analyze({ ...data, now: config.now(), timeZone: (q.get('tz') || 'UTC').slice(0, 64) });
-      sendJson(res, 200, { mode, metrics, roasts: pickRoasts(metrics, { lang, seen }).slice(0, 12) });
+      const input = { ...data, now: config.now(), timeZone };
+      const metrics = analyze(input);
+      sendJson(res, 200, {
+        mode,
+        metrics,
+        roasts: pickRoasts(metrics, { lang, seen }).slice(0, 12),
+        // Only the OAuth grant tells us who this is; demo and key mode have no username.
+        you: mode === 'oauth' ? session.username : null,
+        feed: buildFeed(input),
+      });
     },
   };
 

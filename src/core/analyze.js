@@ -1,17 +1,17 @@
 // Pure workout analysis. Input is raw Hevy API objects; invalid entries are skipped, never invented.
 
-const WINDOW_DAYS = 90;
-const ELIGIBLE = new Set(['normal', 'dropset', 'failure']);
+export const WINDOW_DAYS = 90;
+export const ELIGIBLE = new Set(['normal', 'dropset', 'failure']);
 // Titles Hevy fills in by itself. Only "Entrenamiento nocturno" was seen on a real account; the other Spanish forms are assumed.
-const DEFAULT_TITLE = /^((early morning|morning|midday|lunch|afternoon|evening|night|late night|midnight)\s+workout|entrenamiento\s+(matutino|vespertino|nocturno|(de\s+)?(la\s+)?(mañana|tarde|noche|madrugada|mediod[ií]a|medianoche)))[^\p{L}\p{N}]*$/iu;
+export const DEFAULT_TITLE = /^((early morning|morning|midday|lunch|afternoon|evening|night|late night|midnight)\s+workout|entrenamiento\s+(matutino|vespertino|nocturno|(de\s+)?(la\s+)?(mañana|tarde|noche|madrugada|mediod[ií]a|medianoche)))[^\p{L}\p{N}]*$/iu;
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const arr = (v) => (Array.isArray(v) ? v : []);
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+export const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export const arr = (v) => (Array.isArray(v) ? v : []);
+export const text = (v) => (typeof v === 'string' ? v.trim() : '');
+export const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
 
 /** @param {string|undefined} timeZone */
-function formatterFor(timeZone) {
+export function formatterFor(timeZone) {
   const opts = /** @type {const} */ ({
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   });
@@ -27,10 +27,10 @@ function formatterFor(timeZone) {
  * @param {Intl.DateTimeFormat} fmt
  * @param {number} ms
  */
-function localParts(fmt, ms) {
+export function localParts(fmt, ms) {
   const p = {};
   for (const { type, value } of fmt.formatToParts(ms)) p[type] = Number(value);
-  return { day: Date.UTC(p.year, p.month - 1, p.day) / 86400000, hour: p.hour };
+  return { day: Date.UTC(p.year, p.month - 1, p.day) / 86400000, hour: p.hour, minute: p.minute };
 }
 
 /** Highest scoring entry; ties broken by the next score, then key order. */

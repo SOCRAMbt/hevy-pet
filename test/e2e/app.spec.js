@@ -93,3 +93,121 @@ test('security headers and no traversal', async ({ request }) => {
   expect((await request.get('/..%2f..%2fpackage.json')).status()).toBeGreaterThanOrEqual(400);
   expect((await request.post('/api/disconnect')).status()).toBe(403);
 });
+
+// A fixed feed in the contract's shape, with hostile text where the user controls it.
+const EVIL = '<img src=x onerror=alert(1)>';
+const both = (text) => ({ en: text, es: `${text} (es)` });
+const FIXTURE_POST = {
+  id: 'fixture-1',
+  title: `${EVIL} ${'Averylongworkoutname'.repeat(6)}`,
+  startTime: new Date(Date.now() - 86_400_000).toISOString(),
+  durationMin: 74,
+  volumeKg: null,
+  sets: 16,
+  exercises: [{ title: EVIL, sets: 4 }, { title: 'Plank', sets: 1 }],
+  moreExercises: 2,
+  comment: both('Mine now.'),
+  mood: 'proud',
+  replies: [
+    { id: 'r1', you: both('That was my workout.'), him: both('Prove it.') },
+    { id: 'r2', you: both('Give it back.'), him: both('No.') },
+  ],
+};
+const fixture = (page, patch) => page.route('**/api/roasts*', async (route) => {
+  const response = await route.fetch();
+  await route.fulfill({ response, json: { ...(await response.json()), ...patch } });
+});
+
+test('stolen post: untrusted text stays text, stats only when known', async ({ page }) => {
+  await fixture(page, { you: EVIL, feed: [FIXTURE_POST] });
+  await demo(page);
+  const post = page.getByTestId('post');
+  await expect(post).toHaveCount(1);
+  await expect(post.locator('s')).toHaveText(EVIL);
+  await expect(post.locator('img[src="x"]')).toHaveCount(0);
+  await expect(post.getByRole('heading')).toContainText(EVIL);
+  await expect(post.locator('dt')).toHaveText(['Duration', 'Sets']);
+  await expect(post).toContainText('1h 14min');
+  await expect(post).toContainText('1 set Plank');
+  await expect(post).toContainText('and 2 more exercises');
+  await noOverflow(page);
+});
+
+test('stolen post: replies get a comeback, likes toggle, both survive a language switch', async ({ page }) => {
+  await fixture(page, { feed: [FIXTURE_POST] });
+  await demo(page);
+  const post = page.getByTestId('post');
+  await post.getByRole('button', { name: 'That was my workout.' }).click();
+  await expect(post).toContainText('Prove it.');
+  await expect(post.getByTestId('reply')).toHaveCount(1);
+  await expect(post.getByTestId('reply')).toBeFocused();
+  await post.getByTestId('like').click();
+  await expect(post.getByTestId('like')).toHaveAttribute('aria-pressed', 'true');
+  await expect(post).toContainText('He expected that.');
+  await page.getByTestId('lang-toggle').click();
+  await expect(post).toContainText('Prove it. (es)');
+  await expect(post.getByTestId('like')).toHaveAttribute('aria-pressed', 'true');
+  await post.getByTestId('reply').click();
+  await expect(post).toContainText('No. (es)');
+  await expect(post.getByTestId('reply')).toHaveCount(0);
+});
+
+test('stolen post: share as 4:5 and 9:16 PNG', async ({ page }) => {
+  await fixture(page, { you: 'marcos', feed: [FIXTURE_POST] });
+  await demo(page);
+  await page.getByTestId('post-share').click();
+  const canvas = page.getByTestId('share-canvas');
+  const size = () => canvas.evaluate((c) => [c.width, c.height]);
+  await expect(page.getByTestId('share-download')).toBeEnabled();
+  expect(await size()).toEqual([1080, 1350]);
+  await page.getByTestId('format-story').click();
+  await expect(page.getByTestId('share-download')).toBeEnabled();
+  expect(await size()).toEqual([1080, 1920]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('share-download').click()]);
+  expect(download.suggestedFilename()).toBe('hevy-pet-story.png');
+});
+
+test('empty feed says so', async ({ page }) => {
+  await fixture(page, { feed: [] });
+  await demo(page);
+  await expect(page.getByTestId('feed-note')).toBeVisible();
+  await expect(page.getByTestId('post')).toHaveCount(0);
+});
+
+test('real demo feed renders in both languages', async ({ page }) => {
+  await demo(page);
+  const posts = page.getByTestId('post');
+  await expect(posts.first()).toBeVisible();
+  expect(await posts.count()).toBeLessThanOrEqual(10);
+  await posts.first().getByTestId('reply').first().click();
+  await expect(posts.first().locator('.comment')).toHaveCount(3);
+  await page.getByTestId('lang-toggle').click();
+  await expect(posts.first().locator('.who')).toContainText('GORILA');
+  await noOverflow(page);
+});
+
+test('disconnect leaves nothing from the account in the page', async ({ page }) => {
+  await fixture(page, { you: 'private-username', feed: [{ ...FIXTURE_POST, title: 'Private title' }] });
+  await demo(page);
+  await expect(page.getByTestId('post')).toContainText('Private title');
+  const roast = await page.getByTestId('roast-text').textContent();
+  const evidence = await page.getByTestId('evidence').textContent();
+  await page.getByTestId('post-share').click();
+  await expect(page.getByTestId('share-download')).toBeEnabled();
+  await page.locator('#share-close').click();
+  await page.getByTestId('disconnect').click();
+  await page.locator('#disconnect-confirm').click();
+  await expect(page.getByTestId('demo')).toBeVisible();
+  const html = await page.content();
+  for (const secret of ['private-username', 'Private title', roast, evidence]) expect(html).not.toContain(secret);
+  for (const id of ['#feed', '#facts', '#count-workouts', '#pinned-who', '#profile-who', '#roast-text', '#evidence']) {
+    await expect(page.locator(id)).toBeEmpty();
+  }
+  expect(await page.locator('#share-canvas').evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(Boolean))).toBe(false);
+});
+
+test('light look even when the system is dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe('rgb(247, 249, 251)');
+});

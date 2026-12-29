@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F3EBD8">
-  <meta name="description" content="A very muscular baby gorilla reads your Hevy workout log and takes the credit.">
-  <title>HEVY PET — Your workouts. His ego.</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A very muscular baby gorilla reposts your Hevy workouts as his own.">
+  <title>HEVY PET — The gorilla stole your account.</title>
   <link rel="icon" href="/mascot/avatar.png" type="image/png">
   <link rel="apple-touch-icon" href="/mascot/icon-180.png">
   <link rel="stylesheet" href="/styles.css">
@@ -14,89 +14,133 @@
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-  <header class="masthead">
-    <p class="brand" data-text="HEVY PET">HEVY PET</p>
-    <p class="issue" data-i18n="issue">The only fanzine written by its own cover star</p>
-    <div class="masthead-tools">
-      <p class="stamp" data-testid="demo-badge" data-i18n="demoBadge" hidden>Demo data</p>
-      <button type="button" class="btn btn-small" id="lang-toggle" data-testid="lang-toggle" lang="es">Español</button>
+  <header class="top">
+    <p class="brand">HEVY <span>PET</span></p>
+    <nav class="nav" aria-label="Sections" data-i18n-label="navLabel">
+      <a class="nav-item" href="#main" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="navFeed">Feed</span></a>
+      <a class="nav-item" href="#profile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-i18n="navProfile">His profile</span></a>
+      <button type="button" class="nav-item" id="nav-share" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span data-i18n="navShare">Share</span></button>
+    </nav>
+    <div class="tools">
+      <p class="badge" data-testid="demo-badge" data-i18n="demoBadge" hidden>Demo data</p>
+      <button type="button" class="btn" id="lang-toggle" data-testid="lang-toggle" lang="es">Español</button>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <noscript><p class="notice">HEVY PET needs JavaScript. The gorilla cannot read without it.</p></noscript>
 
-    <section id="screen-landing" class="screen split" aria-labelledby="landing-title" hidden>
-      <div class="poster">
-        <img class="star" src="/mascot/smug.webp" width="943" height="1000" alt="A hugely muscular baby gorilla flexing one arm and pointing at you" data-i18n-alt="altLanding">
-      </div>
-      <div class="column">
-        <h1 id="landing-title" class="headline headline-hero" tabindex="-1">
-          <span data-i18n="heroA">Your workouts.</span>
-          <span class="rust" data-i18n="heroB">His ego.</span>
-        </h1>
-        <p class="pitch" data-i18n="pitch">He reads your real Hevy log and takes the credit for it. Loudly. With your actual numbers.</p>
+    <section id="screen-landing" class="screen landing" aria-labelledby="landing-title" hidden>
+      <div class="hero">
+        <h1 id="landing-title" tabindex="-1" data-i18n="heroTitle">A gorilla stole your account.</h1>
+        <p class="pitch" data-i18n="pitch">He reposts your real Hevy workouts as his own, comments on them, and argues with you about it.</p>
         <p class="notice" id="landing-note" role="status" hidden></p>
         <div class="actions">
           <a class="btn btn-primary" id="connect" data-testid="connect" href="/oauth/start" data-i18n="connect" hidden>Connect Hevy</a>
           <button type="button" class="btn" id="demo" data-testid="demo" data-i18n="demo">Try the demo</button>
-          <button type="button" class="btn" id="key-connect" data-testid="key-connect" data-i18n="keyConnect" hidden>Use this server’s API key</button>
+          <button type="button" class="btn btn-quiet" id="key-connect" data-testid="key-connect" data-i18n="keyConnect" hidden>Use this server’s API key</button>
         </div>
         <p class="notice" id="oauth-missing" data-i18n="oauthMissing" hidden>Connecting a Hevy account is not set up on this server yet. The demo works, with invented data.</p>
         <p class="fineprint">
-          <span data-i18n="reassure">Read-only: he looks at your workouts and exercise list and changes nothing. Kept in server memory, not on disk. Disconnect and it is gone.</span>
+          <span data-i18n="reassure">Read-only: nothing in your Hevy account changes and nothing is published. Kept in server memory, not on disk. Disconnect and it is gone.</span>
           <a href="/privacy.html" data-i18n="privacyMore">What is read, exactly</a>
         </p>
+      </div>
+      <div class="sample">
+        <p data-i18n="sampleNote">Example with invented data</p>
+        <article class="card" data-testid="sample-post">
+          <div class="post-head">
+            <img class="avatar" src="/mascot/avatar.png" width="44" height="44" alt="The muscular baby gorilla" data-i18n-alt="altAvatar">
+            <div>
+              <p class="who"><s data-i18n="you">you</s> <span data-i18n="gorilla">GORILLA</span></p>
+              <p class="when" data-i18n="sampleWhen">yesterday</p>
+            </div>
+          </div>
+          <h2 class="post-title" data-i18n="sampleTitle">Chest Day</h2>
+          <dl class="stats">
+            <div><dt data-i18n="duration">Duration</dt><dd>1h 14min</dd></div>
+            <div><dt data-i18n="volume">Volume</dt><dd data-i18n="sampleVolume">6,480 kg</dd></div>
+            <div><dt data-i18n="sets">Sets</dt><dd>16</dd></div>
+          </dl>
+          <div class="thread">
+            <div class="comment"><img class="avatar avatar-sm" src="/mascot/avatar.png" width="30" height="30" alt=""><p class="bubble"><b data-i18n="gorilla">GORILLA</b><span data-i18n="sampleComment">Great session. Very proud of me.</span></p></div>
+            <div class="comment mine"><p class="bubble"><b data-i18n="youName">You</b><span data-i18n="sampleReply">That was MY workout.</span></p></div>
+            <div class="comment"><img class="avatar avatar-sm" src="/mascot/avatar.png" width="30" height="30" alt=""><p class="bubble"><b data-i18n="gorilla">GORILLA</b><span data-i18n="sampleComeback">Then why is my name on it?</span></p></div>
+          </div>
+        </article>
       </div>
     </section>
 
     <section id="screen-loading" class="screen solo" data-testid="loading" aria-labelledby="loading-title">
-      <img class="star star-loading" src="/mascot/flex.webp" width="928" height="1000" alt="">
-      <h1 id="loading-title" class="headline" role="status" tabindex="-1" data-i18n="loading">Hold on. He is reading about himself.</h1>
+      <div class="card">
+        <img src="/mascot/flex.webp" width="928" height="1000" alt="">
+        <span class="spinner" aria-hidden="true"></span>
+        <h1 id="loading-title" role="status" tabindex="-1" data-i18n="loading">Hold on. He is logging in as you.</h1>
+      </div>
     </section>
 
-    <section id="screen-dashboard" class="screen split" data-testid="dashboard" aria-labelledby="roast-text" hidden>
-      <div class="poster">
-        <img class="star" id="mascot" data-testid="mascot" data-mood="smug" src="/mascot/smug.webp" width="943" height="1000" alt="">
-      </div>
+    <section id="screen-dashboard" class="screen layout" data-testid="dashboard" aria-labelledby="roast-text" hidden>
       <div class="column">
-        <p class="kicker" id="new-banner" data-i18n="newBanner" hidden>Fresh history. The legend is still in its first chapter.</p>
-        <div aria-live="polite" aria-atomic="true">
-          <h1 id="roast-text" class="headline" data-testid="roast-text" tabindex="-1"></h1>
-          <p class="evidence"><span class="evidence-tag" data-i18n="evidenceTag">Receipt</span> <span id="evidence" data-testid="evidence"></span></p>
+        <p class="notice" id="new-banner" data-i18n="newBanner" hidden>Fresh history. The legend is still in its first chapter.</p>
+        <article class="card" id="pinned" data-testid="pinned">
+          <p class="pin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/></svg><span data-i18n="pinned">Pinned by him</span></p>
+          <div class="post-head">
+            <img class="avatar" src="/mascot/avatar.png" width="44" height="44" alt="">
+            <p class="who" id="pinned-who"></p>
+          </div>
+          <div class="roast">
+            <div aria-live="polite" aria-atomic="true">
+              <h1 id="roast-text" class="headline" data-testid="roast-text" tabindex="-1"></h1>
+              <p class="evidence"><b data-i18n="evidenceTag">Receipt:</b> <span id="evidence" data-testid="evidence"></span></p>
+            </div>
+            <div class="media">
+              <img id="mascot" data-testid="mascot" data-mood="smug" src="/mascot/smug.webp" width="943" height="1000" alt="">
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="next-roast" data-testid="next-roast" data-i18n="next">Another one</button>
+            <button type="button" class="btn" id="share-open" data-testid="share-open" data-i18n="share" aria-haspopup="dialog">Share this</button>
+          </div>
+        </article>
+        <h2 class="section-title" id="feed-title" data-i18n="feedTitle" hidden>Your workouts, posted by him</h2>
+        <div class="stolen-list" id="feed" data-testid="feed"></div>
+        <div class="end">
+          <p id="feed-note" data-testid="feed-note" hidden></p>
+          <button type="button" class="btn" id="feed-refresh" data-i18n="refresh">Check for new workouts to steal</button>
         </div>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="next-roast" data-testid="next-roast" data-i18n="next">Another one</button>
-          <button type="button" class="btn" id="share-open" data-testid="share-open" data-i18n="share" aria-haspopup="dialog">Make a poster</button>
-        </div>
+      </div>
+      <aside class="card profile" id="profile" data-testid="profile" aria-label="His profile" data-i18n-label="navProfile">
+        <img class="avatar avatar-lg" src="/mascot/avatar.png" width="72" height="72" alt="">
+        <p class="who" id="profile-who"></p>
+        <dl class="counts">
+          <div><dt data-i18n="factWorkouts">Workouts</dt><dd id="count-workouts"></dd></div>
+          <div><dt data-i18n="followers">Followers</dt><dd data-i18n="followersValue">Him</dd></div>
+          <div><dt data-i18n="following">Following</dt><dd data-i18n="followingValue">You</dd></div>
+        </dl>
         <div class="facts" id="facts-block">
           <h2 id="facts-title">For the record</h2>
           <dl id="facts"></dl>
         </div>
-      </div>
+      </aside>
     </section>
 
-    <section id="screen-empty" class="screen split" data-testid="empty" aria-labelledby="empty-title" hidden>
-      <div class="poster">
-        <img class="star" src="/mascot/confused.webp" width="1000" height="1000" alt="The baby gorilla scratching his head" data-i18n-alt="altEmpty">
-      </div>
-      <div class="column">
-        <h1 id="empty-title" class="headline" tabindex="-1"></h1>
+    <section id="screen-empty" class="screen solo" data-testid="empty" aria-labelledby="empty-title" hidden>
+      <div class="card">
+        <img src="/mascot/confused.webp" width="1000" height="1000" alt="The baby gorilla scratching his head" data-i18n-alt="altEmpty">
+        <h1 id="empty-title" tabindex="-1"></h1>
         <p class="evidence" id="empty-evidence"></p>
-        <p class="pitch" data-i18n="emptyHelp">Once a workout is saved in Hevy, he will have something to claim.</p>
+        <p data-i18n="emptyHelp">Once a workout is saved in Hevy, he will have something to steal.</p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="empty-retry" data-i18n="checkAgain">Check again</button>
         </div>
       </div>
     </section>
 
-    <section id="screen-error" class="screen split" data-testid="error" aria-labelledby="error-title" hidden>
-      <div class="poster">
-        <img class="star" src="/mascot/shocked.webp" width="803" height="1000" alt="The baby gorilla holding his face in shock" data-i18n-alt="altError">
-      </div>
-      <div class="column">
-        <h1 id="error-title" class="headline" tabindex="-1"></h1>
-        <p class="pitch" id="error-body"></p>
+    <section id="screen-error" class="screen solo" data-testid="error" aria-labelledby="error-title" hidden>
+      <div class="card">
+        <img src="/mascot/shocked.webp" width="803" height="1000" alt="The baby gorilla holding his face in shock" data-i18n-alt="altError">
+        <h1 id="error-title" tabindex="-1"></h1>
+        <p id="error-body"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="error-primary"></button>
           <button type="button" class="btn" id="error-secondary"></button>
@@ -105,16 +149,20 @@
     </section>
   </main>
 
-  <footer class="colophon">
+  <footer class="foot">
     <p data-i18n="disclaimer">Independent project. Not affiliated with, endorsed by or operated by Hevy.</p>
-    <p class="colophon-links">
+    <p>
       <a href="/privacy.html" data-testid="privacy-link" data-i18n="privacy">Privacy</a>
       <button type="button" class="linklike" id="disconnect" data-testid="disconnect" data-i18n="disconnect" aria-haspopup="dialog" hidden>Disconnect</button>
     </p>
   </footer>
 
   <dialog id="share-dialog" aria-labelledby="share-title">
-    <h2 id="share-title" data-i18n="shareTitle">Your poster</h2>
+    <h2 id="share-title" data-i18n="shareTitle">Share the theft</h2>
+    <div class="formats" role="group" aria-label="Image format" data-i18n-label="formatLabel">
+      <button type="button" id="format-post" data-i18n="formatPost" aria-pressed="true">Post 4:5</button>
+      <button type="button" id="format-story" data-testid="format-story" data-i18n="formatStory" aria-pressed="false">Story 9:16</button>
+    </div>
     <canvas id="share-canvas" data-testid="share-canvas" width="1080" height="1350" role="img"></canvas>
     <p class="notice" id="share-note" role="status" hidden></p>
     <div class="actions">
